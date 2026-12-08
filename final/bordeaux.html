@@ -387,7 +387,9 @@ function fitMeta(){
 }
 fitMeta(); document.fonts && document.fonts.ready.then(fitMeta);
 
-// load only this object's model, then show it (it floats facing front, slightly angled, and sways gently)
+// 2026-12-08: paintings start a little on the diagonal, as if standing on one bottom corner (roll, degrees)
+const TILT = {klimt: 7, esther: 6, rothko: 7};
+// load only this object's model, then show it (it floats, turns slowly in place, and can be dragged)
 const tag = document.createElement('script');
 tag.src = `models/${obj.id}.js`;
 tag.onload = () => {
@@ -395,8 +397,10 @@ tag.onload = () => {
   d.className = 'o';
   d.innerHTML = `<div class="float">
     <model-viewer src="${window.LOS_MODELS[obj.id]}" alt="${obj.name}"
-      interaction-prompt="none" camera-controls disable-zoom disable-pan
-      camera-orbit="-20deg 84deg 105%" field-of-view="26deg" interpolation-decay="200"
+      auto-rotate auto-rotate-delay="0" rotation-per-second="22deg" interaction-prompt="none"
+      camera-controls disable-zoom disable-pan
+      camera-orbit="0deg 80deg 105%" field-of-view="26deg"
+      ${TILT[obj.id] ? `orientation="${TILT[obj.id]}deg 0deg 0deg"` : ''}
       environment-image="neutral" exposure="1.05" shadow-intensity="1.1" shadow-softness="0.9"
       loading="eager"></model-viewer></div>`;
   document.getElementById('objects').appendChild(d);
@@ -404,20 +408,7 @@ tag.onload = () => {
   (window.LOS_READY_WAIT = window.LOS_READY_WAIT || []).push(new Promise(res => { mv.addEventListener('load', res, {once:true}); mv.addEventListener('error', res, {once:true}); }));
   mv.addEventListener('progress', e => { window.LOS_MV_PROGRESS = e.detail.totalProgress; });
   mv.addEventListener('load', () => d.classList.add('on'), {once:true});
-  // no turning (2026-12-08): the object stays facing us, seen a little from the side (-20deg) so it reads as 3D,
-  // and only sways gently (a few degrees of yaw and tilt) while it floats
-  // 2026-12-08: softer sway, and the object can be turned by hand (drag); 1.2 s after letting go it glides back to the front
-  let held = false, back = 0;
-  mv.addEventListener('pointerdown', () => { held = true; clearTimeout(back); });
-  addEventListener('pointerup', () => { if (!held) return; back = setTimeout(() => held = false, 1200); });
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  (function sway(t){
-    if (!held){
-      const yaw = -20 + (still ? 0 : 2*Math.sin(t/3600)), tilt = 84 + (still ? 0 : 1*Math.sin(t/4600 + 1));
-      mv.cameraOrbit = `${yaw.toFixed(2)}deg ${tilt.toFixed(2)}deg 105%`;
-    }
-    requestAnimationFrame(sway);
-  })(performance.now());
+  // 2026-12-08 (later): turning is back, as before - slow auto-rotate from the front, drag to turn; paintings are double-sided now
 };
 document.body.appendChild(tag);
 
