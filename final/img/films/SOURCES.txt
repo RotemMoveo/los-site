@@ -1,0 +1,10 @@
+Opening frames (YouTube thumbnails) of "Let Objects Speak: Jewish Artifacts In Russian Museums",
+from https://www.bac.org.il/videos/?seriesID=1034
+trailer  d3VV1CIf8ao   (bac videoID 18283)
+letters  IAIujlJxskc   Hebrew Letters (18284)
+bowls    -ColLzVO8S8   Demon Bowls (18285)
+stone    GYqN09dVpjA   Stone of Tmutarakan (18373)
+seal     tLZZs5GFI-4   A Seal From The Other World (19308)
+papyrus  ApK4CwaQc6Y   The Papyrus Temple (19386)
+shield   -7eEefcI6mQ   Torah Shield (19650)
+frame-*: YouTube auto frames (hq1-3) of papyrus / shield / stone

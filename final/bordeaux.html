@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Let Objects Speak</title>
+<!--
+  LOS website - hero concept (chosen T03b "Block Title", inverted).
+  The object is a real 3D scan: it floats in the centre, always facing front at a slight angle (-20deg), with a soft sway; drag to turn it, it glides back.
+  Every visit / refresh shows a different object (never the same one twice in a row). index-2d.html keeps the earlier flat-image version.
+  Design canvas is 1440×900; the stage scales to the window width.
+  Objects: The Met Open Access (CC0) placeholders.
+-->
+<style>
+@font-face{font-family:PPE;src:url(fonts/PPEditorialSans-Ultralight.otf);font-weight:200}
+@font-face{font-family:PPE;src:url(fonts/PPEditorialSans-Medium.otf);font-weight:500}
+@font-face{font-family:PPE;src:url(fonts/PPEditorialSans-Ultrabold.otf);font-weight:800}
+/* title face: Die Grotesk (Klim) - TRIAL file, ASCII only; licence needed for production */
+@font-face{font-family:DieG;src:url(fonts/DieGroteskVF-TRIAL.ttf);font-weight:100 900}
+
+:root{
+  --ink:#0B0B0B;
+  --paper:#F5F3EF;   /* warm off-white, from the ETH Thomas Mann poster ref */
+  --fade:900ms;      /* cross-fade between objects */
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--ink);overflow-x:clip}  /* clip (not hidden) so position:sticky works */
+body{font-family:DieG,PPE,sans-serif;font-optical-sizing:auto;-webkit-font-smoothing:antialiased;color:var(--paper)}
+
+/* fixed 1440×900 design, scaled to the window */
+.viewport{position:relative;width:100vw;height:calc(100vw * 817 / 1440);overflow:hidden;background:var(--paper)}  /* paper ground: no seam between nav and block */  /* hero ends where the light block ends */
+.stage{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0}
+
+/* ---- header: one row (nav option 2) - links left · logo centred · search, language (globe) right ---- */
+.top{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;gap:28px;padding:0 24px;font-size:13px;font-weight:500;background:var(--paper);color:var(--ink)}  /* nav sits on the white ground, part of the hero block */
+.top a{color:inherit;text-decoration:none;cursor:pointer}
+.nav{display:flex;gap:32px}
+.nav a:first-child{font-weight:800}
+.logo{position:absolute;left:50%;top:13px;transform:translateX(-50%);display:flex;align-items:center;height:38px;color:var(--ink)}
+.logo svg{height:100%;width:auto;fill:currentColor}
+.logo span{font-family:DieG,sans-serif;font-variation-settings:'opsz' 42;letter-spacing:.03em;margin-left:5.3px;margin-top:3.8px;font-weight:800;text-transform:uppercase;font-size:6.5px;line-height:1.06}
+/* nav option 03 "Logo per section" (nav-assembly-options.html): the static logo svg stays for layout but is hidden;
+   the five live pieces sit on top of it. Hover a link: the tagline fades, the mark grows a little, moves to the centre
+   and recomposes for that section (Episodes = film strip, Articles = lines of text, Gallery = salon hang, About = LOS). */
+.logo svg{opacity:0}
+.logo span{transition:opacity .35s}
+.top.morph .logo span{opacity:0}
+.navmark{position:absolute;left:0;top:0;width:1440px;height:64px;overflow:visible;pointer-events:none;fill:var(--ink)}
+
+.tools{margin-left:auto;display:flex;align-items:center;gap:24px}
+.tools svg{width:16px;height:16px;display:block}
+.lang{white-space:nowrap}
+
+/* ---- title block ---- */
+.block{position:absolute;left:0;right:0;top:64px;height:753px;background:var(--paper);color:var(--ink);overflow:hidden}
+.w{position:absolute;font-family:DieG,PPE,sans-serif;font-weight:800;font-variation-settings:'opsz' 42;text-transform:uppercase;font-size:300px;line-height:.8;letter-spacing:.03em}
+.cap{position:absolute;right:24px;top:84px;text-align:right;font-size:12px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;line-height:1.3}
+.cap i{font-style:normal;font-weight:800;font-size:12px;display:block;letter-spacing:.04em;margin-bottom:6px}
+
+/* caption of the current object (bottom-right of the block) */
+.now{position:absolute;right:24px;bottom:22px;text-align:right;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;line-height:1.35}
+.now b{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;margin-bottom:2px}
+.now .t{transition:opacity calc(var(--fade) / 2)}
+
+/* ---- 3D objects (model-viewer): float + slow turn, one object per visit ---- */
+.objects{position:absolute;left:0;top:0;width:1440px;height:900px;pointer-events:none}
+.o{position:absolute;left:720px;top:219px;width:476px;height:510px;transform:translateX(-50%);opacity:0;transition:opacity var(--fade) ease;pointer-events:none}
+.o.on{opacity:1;pointer-events:auto}
+.o .float{width:100%;height:100%;animation:float 8s ease-in-out infinite;transform:translateY(26px);transition:transform calc(var(--fade) * 1.4) cubic-bezier(.2,.7,.2,1)}
+.o.on .float{transform:none}
+.o model-viewer{width:100%;height:100%;background:transparent;--poster-color:transparent;--progress-bar-color:transparent;cursor:grab}
+.o model-viewer:active{cursor:grabbing}
+@keyframes float{0%,100%{translate:0 0}50%{translate:0 -10px}}
+.hint{position:absolute;left:50%;top:790px;transform:translateX(-50%);font-size:11px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);opacity:0;transition:opacity .4s;z-index:3}
+.objects:hover + .hint{opacity:1}
+@media (prefers-reduced-motion:reduce){.o .float{animation:none}}
+
+/* ---- intro strip (light): what LOS is, between the hero and the films. Eyebrow + short bold line left, paragraph + link right ---- */
+.intro{position:relative;width:100vw;height:calc(100vw * 460 / 1440);overflow:hidden;background:var(--paper);color:var(--ink)}
+.intro .stage{height:460px}   /* more air between sections: +60 above and below the strip */
+.intro,.films{margin-top:-1px}   /* overlap by 1px: no hairline seam between the light sections */
+.intro .e{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:18px}
+.intro .hd{font-size:56px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;line-height:.92;font-variation-settings:'opsz' 42}
+.intro .p{font-size:17px;font-weight:500;line-height:1.42;margin-bottom:26px}
+.intro .lnk{color:inherit;text-decoration:none;border-bottom:1.5px solid currentColor;padding-bottom:3px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.intro .rv{opacity:0;transform:translateY(18px);transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.intro.on .rv{opacity:1;transform:none}
+.intro.on .rv.d2{transition-delay:.18s}
+/* ---- section 2: featured films (light) - "Flat row" (was Coverflow): the episodes' opening frames flat on one centre line, the middle one
+   big and in front, smaller neighbours cut by the screen edge; round arrows at the sides, episode title below. Text never above the frames. ---- */
+.films{position:relative;width:100vw;height:calc(100vw * 920 / 1440);overflow:hidden;background:var(--paper);color:var(--ink)}
+/* entry: the frames start folded in the middle and open into the coverflow; caption, arrows and footer rise in after them */
+.films .in{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.films.on .in{opacity:1;transform:none}
+.films.on .arw.in{transition-delay:.7s}
+.films.on .foot.in{transition-delay:.9s}
+.films .stage{top:calc(100vw * -90 / 1440)}   /* +60 air above the frames, +100 below the footer row (before the dark footer) */   /* the coverflow sits 150px higher, so the intro strip has equal air above (to the hero title) and below (to the frames), ~138px each */
+.films .persp{position:absolute;left:0;top:0;width:1440px;height:900px}   /* flat: no perspective */
+.films .fc{position:absolute;overflow:hidden;background:var(--ink);transition:all 1s cubic-bezier(.65,0,.25,1);display:block}
+.films .fc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.films .arw{position:absolute;top:390px;width:64px;height:64px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;z-index:20}
+.films .arw svg{display:block;width:64px;height:64px;overflow:visible}   /* paper disc, ink arrow: reads on the dark frames */
+.films .arw circle{transform-origin:46px 46px;transition:transform .45s cubic-bezier(.65,0,.25,1)}
+.films .arw .g{transition:transform .45s cubic-bezier(.65,0,.25,1)}
+.films .arw:hover circle,.films .arw:focus-visible circle{transform:scale(1.08)}
+.films .arw:hover .g,.films .arw:focus-visible .g{transform:translateX(5px)}
+.films #filmsL svg{transform:scaleX(-1)}   /* the left arrow is the right one mirrored */
+.films .cap{position:absolute;left:0;right:0;top:668px;text-align:center;transition:opacity .45s}
+.films .e{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.films .m{font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;line-height:1.45}
+.films .ttl{font-size:34px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;line-height:.9;font-variation-settings:'opsz' 42;margin:10px 0 12px}
+.films .lnk{color:inherit;text-decoration:none;border-bottom:1.5px solid currentColor;padding-bottom:3px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+/* ---- section 3: Journal - "Numbered panels" (journal-options.html, option 05), light, between the films and BAC.
+   Four narrow panels side by side with big x/05 numbers, image block, category, title, excerpt, date; ink rules between
+   them; hover inverts a panel to ink. Category pills filter (the first four matching articles are shown). ---- */
+.arts{position:relative;width:100vw;height:calc(100vw * 960 / 1440);overflow:hidden;background:var(--paper);color:var(--ink);margin-top:-1px}
+.arts .stage{top:calc(100vw * -60 / 1440);height:1020px}
+.arts .e{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.arts .hd{font-size:56px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;line-height:.92;font-variation-settings:'opsz' 42}
+.arts .lnk{color:inherit;text-decoration:none;border-bottom:1.5px solid currentColor;padding-bottom:3px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.arts .m{font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;line-height:1.45}
+.arts .m span{opacity:.6}
+.arts .filt{position:absolute;left:80px;top:196px;display:flex;gap:8px}
+.arts .filt button{font:800 11px DieG,sans-serif;letter-spacing:.06em;text-transform:uppercase;border:1.5px solid var(--ink);background:none;border-radius:99px;padding:8px 14px 7px;cursor:pointer;color:var(--ink)}
+.arts .filt button.on{background:var(--ink);color:var(--paper)}
+.arts .pn{position:absolute;top:260px;width:320px;height:620px;border-left:1px solid var(--ink);padding:24px;color:inherit;text-decoration:none;display:block;transition:background .35s,color .35s,left .6s cubic-bezier(.65,0,.25,1),opacity .4s}
+.arts .pn:hover,.arts .pn:focus-visible{background:var(--ink);color:var(--paper)}
+.arts .pn.hide{opacity:0;pointer-events:none}
+.arts .pn .big{display:block;font-size:44px;font-weight:800;letter-spacing:.03em;line-height:1}
+.arts .pn .big small{font-size:18px;opacity:.5}
+.arts .cov{position:relative;display:block;width:272px;height:200px;margin:26px 0 22px;overflow:hidden;background:#ddd}
+.arts .cov.arch{border-radius:9999px 9999px 0 0}   /* S piece stood up */
+.arts .cov img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.arts .pn:hover .cov img{transform:scale(1.05)}
+.arts .ti{display:block;font-size:26px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;line-height:.95;font-variation-settings:'opsz' 42;margin-top:10px}
+.arts .ex{display:block;font-size:15px;font-weight:500;line-height:1.45;margin-top:12px}
+.arts .dt{position:absolute;left:24px;bottom:22px}
+.arts .rule{position:absolute;top:260px;height:620px;border-left:1px solid var(--ink);transition:left .6s cubic-bezier(.65,0,.25,1)}
+.arts .in{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.arts.on .in{opacity:1;transform:none}
+.arts.on .pn.in.hide{opacity:0}
+/* ---- section 4: Beit Avi Chai (light) - "Statement" (bac-options.html, option 01): who BAC is, its link to LOS and a CTA
+   to bac.org.il. Logo = the client's file (white background dropped with multiply). Copy is placeholder until the client confirms. ---- */
+.bac{position:relative;width:100vw;height:calc(100vw * 560 / 1440);overflow:hidden;background:var(--paper);color:var(--ink);margin-top:-1px}
+.bac .stage{height:560px}
+.bac .e{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.bac .hd{font-size:72px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;line-height:.92;font-variation-settings:'opsz' 42}
+.bac .body{font-size:18px;font-weight:500;line-height:1.5}
+.bac .body + .body{margin-top:18px}
+.bac .logo{position:absolute;left:80px;top:353px;width:170px;height:auto;mix-blend-mode:multiply}   /* bottom = CTA bottom (436) */
+.bac .cta{display:inline-flex;gap:14px;align-items:center;margin-top:34px;padding:16px 26px 15px;border-radius:99px;background:var(--ink);color:var(--paper);text-decoration:none;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.bac .cta i{font-style:normal;transition:transform .3s}.bac .cta:hover i{transform:translate(3px,-3px)}
+.bac .in{opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.bac.on .in{opacity:1;transform:none}
+.bac.on .d2{transition-delay:.15s}
+/* ---- footer (dark) - "Compact" (footer-options.html, option 05): small live mark on the left as the symbol,
+   link columns + newsletter spread across, full-width rule with the legal links at the bottom. 1440 × 520 stage.
+   The mark assembles while the footer scrolls into view (no pin: it is the end of the page), then loops "Scatter". */
+.about{position:relative;width:100vw;height:calc(100vw * 520 / 1440);background:var(--ink);color:var(--paper)}
+.about .pin{position:relative;width:100vw;height:100%;overflow:hidden}
+.about .stage{height:520px}
+.about svg.f{position:absolute;left:0;top:0;width:1440px;height:520px;overflow:visible;pointer-events:none}
+.ab-tx .t{position:absolute;top:96px}
+.ab-tx h3{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;margin-bottom:12px}
+.ab-tx .col a{display:block;width:max-content;color:inherit;text-decoration:none;font-size:15px;font-weight:500;line-height:1.75}
+.ab-tx .col a:hover{text-decoration:underline;text-underline-offset:3px}
+.ab-tx .b{font-size:15px;font-weight:500;line-height:1.38;margin-bottom:24px}
+.ab-tx .field{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1.5px solid currentColor;padding-bottom:10px}
+.ab-tx .field input{all:unset;flex:1;font:500 15px DieG,PPE,sans-serif;color:var(--paper)}
+.ab-tx .field input::placeholder{color:var(--paper);opacity:1}
+.ab-tx .field button{all:unset;cursor:pointer;font:500 20px/1 DieG,sans-serif;padding-left:12px}
+/* partner: Beit Avi Chai (official English logo from bac.org.il, one colour - paper on ink) */
+.ab-tx .ft-bac{display:flex;flex-direction:column;gap:12px;color:inherit;text-decoration:none}
+.ab-tx .bac-logo{height:68px;width:auto;display:block;opacity:.92;transition:opacity .25s}
+.ab-tx .ft-bac:hover .bac-logo{opacity:1}
+/* bottom bar: full-width rule with the legal links */
+.ab-bar{position:absolute;left:40px;right:40px;top:456px;padding-top:18px;border-top:1px solid currentColor;display:flex;justify-content:space-between;font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;line-height:1.5;opacity:0;transition:opacity 1.1s ease .6s}
+.ab-bar a{color:inherit;text-decoration:none;margin-left:28px}
+.ab-bar a:hover{text-decoration:underline;text-underline-offset:3px}
+.about.on .ab-bar{opacity:1}
+.ab-tx .fx{opacity:0;transform:translateY(12px);transition:opacity 1.1s ease,transform 1.3s cubic-bezier(.2,.7,.2,1)}
+.about.on .ab-tx .fx{opacity:1;transform:none}
+.about.on .ab-tx .fx:nth-child(2){transition-delay:.15s}
+.about.on .ab-tx .fx:nth-child(3){transition-delay:.3s}
+.about.on .ab-tx .fx:nth-child(4){transition-delay:.45s}
+
+
+/* design toggle: title letters touching / spaced (review tool, not part of the site) */
+.tt{position:fixed;left:16px;bottom:16px;z-index:50;display:flex;background:#0B0B0B;border:1px solid #F5F3EF;border-radius:999px;padding:3px;font:500 12px/1 DieG,PPE,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.tt button{all:unset;cursor:pointer;color:#F5F3EF;padding:9px 14px;border-radius:999px}
+.tt button.on{background:#F5F3EF;color:#0B0B0B;font-weight:800}
+</style>
+<script src="vendor/model-viewer-umd.min.js"></script>
+<style id="weights-04">/* weights option 04: Light 300, smaller titles, more air (client feedback 2026-11-23: lighter, more elegant) */.w,.intro .hd,.films .ttl,.arts .hd,.arts .ti,.arts .pn .big,.bac .hd{font-weight:300!important}.intro .hd,.arts .hd{font-size:44px!important;line-height:1.04!important}.bac .hd{font-size:56px!important;line-height:1.04!important}.films .ttl{font-size:28px!important;line-height:1.05!important}.arts .ti{font-size:22px!important;line-height:1.08!important}.e,.intro .e,.films .e,.arts .e,.bac .e,.lnk,.intro .lnk,.films .lnk,.arts .lnk,.cap i,.now b,.nav a:first-child,.bac .cta,.ab-tx h3,.tt button.on{font-weight:500!important;letter-spacing:.14em!important}.intro .p,.arts .ex,.bac .body,.ab-tx .b,.ab-tx .col a,.top{font-weight:400!important}.intro .p,.bac .body,.arts .ex{line-height:1.6!important}.nav a:first-child{letter-spacing:normal!important}</style><style id="colour3-02">/* colour round 3, option 02: אדום עמוק על שמנת (ref 6.webp) */
+html,body{background:var(--paper)}
+#losLoader{background:var(--paper)!important;color:var(--ink)!important}
+.films .arw circle{fill:var(--paper)}.films .arw path{stroke:var(--ink)}
+.bac .logo{mix-blend-mode:multiply}
+
+:root{--paper:#F6EDD8;--ink:#8E1B14}
+.tick{position:relative;z-index:2;overflow:hidden;white-space:nowrap;background:var(--ink);color:var(--paper);font:500 12px DieG,sans-serif;letter-spacing:.14em;text-transform:uppercase;padding:12px 0}
+.tick div{display:inline-block;animation:tk 60s linear infinite}@keyframes tk{to{transform:translateX(-50%)}}
+.intro{--paper:#8E1B14;--ink:#F6EDD8;background:#8E1B14;color:#F6EDD8}
+.intro{height:calc(100vw * 560 / 1440)}.intro .stage{height:560px}
+.intro .rv:first-child{left:0!important;width:1440px!important;text-align:center;top:90px!important}
+.intro .hd{font-size:64px!important}
+.intro .rv.d2{left:470px!important;width:500px!important;top:300px!important;text-align:center}
+.films .fc{border-radius:22px}
+.arts .cov{border-radius:18px}.arts .cov.arch{border-radius:9999px 9999px 18px 18px}
+.bac .cta{border-radius:99px}
+</style>
+<style id="logo-t2a">/* chosen logo: Figma "LOS T2A" 890:1202 */
+.top .logo{top:13px;gap:5.13px}
+.top .logo svg.t2a{height:38px;width:auto;opacity:1!important;fill:currentColor;display:block}
+.top .logo span{font:800 6.49px/1.06 DieG,sans-serif!important;font-variation-settings:'opsz' 6!important;letter-spacing:0!important;margin:0!important;opacity:1!important}
+</style><style id="series-filter">/* series filter (option 04 "Numbered index", ff-options.html, chosen 2026-12-08): one series per city/country.
+   Four columns above the films: top rule, series number, name, status; the active series has a thick rule.
+   A series that is not out yet replaces the frames with a "coming" panel. */
+.films{height:calc(100vw * 1000 / 1440)} .films .stage{top:calc(100vw * -10 / 1440)}
+.sf{position:absolute;left:80px;right:80px;top:70px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.sf button{all:unset;cursor:pointer;border-top:1px solid var(--ink);padding-top:14px;color:var(--ink);display:grid;gap:6px;opacity:.45;transition:opacity .3s}
+.sf button:hover{opacity:.75} .sf button.on{opacity:1;border-top:4px solid var(--ink);padding-top:11px}
+.sf b{font:500 11px DieG,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.sf span{font:300 30px/1 DieG,sans-serif;letter-spacing:.03em;text-transform:uppercase}
+.sf em{font:400 13px DieG,sans-serif;font-style:normal}
+.films .persp,.films .arw,.films .cap{transition:opacity .45s}
+.films.soon .persp,.films.soon .arw,.films.soon .cap{opacity:0!important;pointer-events:none}
+.soonbox{position:absolute;left:0;right:0;top:300px;text-align:center;color:var(--ink);opacity:0;pointer-events:none;transition:opacity .45s}
+.films.soon .soonbox{opacity:1;pointer-events:auto}
+.soonbox .e{font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+.soonbox .nm{font:300 96px/1 DieG,sans-serif;letter-spacing:.03em;text-transform:uppercase;margin:18px 0 22px}
+.soonbox p{font-size:17px;line-height:1.6;max-width:520px;margin:0 auto 24px}
+.soonbox a{color:inherit;text-decoration:none;border-bottom:1.5px solid currentColor;padding-bottom:3px;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+.soonbox .pc{width:80px;height:80px;margin:0 auto;fill:var(--ink)}
+/* placeholder frames for series whose episodes are not in the site yet */
+.films .fc.ph{background:#EADBBE;color:var(--ink);display:flex;flex-direction:column;justify-content:flex-end;padding:22px 26px;text-decoration:none}
+.films .fc.ph b{font:500 11px DieG,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+.films .fc.ph span{font:300 34px/1 DieG,sans-serif;letter-spacing:.03em;text-transform:uppercase;margin-top:8px}
+</style><link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@200,300,400,500,600,700&display=swap"><style id="hero500">#wL,#wO,#wS{font-weight:500!important}.arts .ti{font-weight:400!important}.logo span{font-weight:600!important}</style><style id="clash">body,body *:not(svg):not(path){font-family:'Clash Grotesk',DieG,sans-serif!important}</style><script>document.fonts&&document.fonts.ready.then(function(){window.dispatchEvent(new Event('resize'))})</script></head>
+<body>
+<!-- LOS loader (from concept 2, index-v3.html #ldr), concept 1 colours: the 4 logo pieces fly in one by one, % counts, fades out -->
+<div id="ldr" style="position:fixed;inset:0;z-index:9999;background:#F6EDD8;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:min(16px,1.2vw);color:#8E1B14;transition:opacity .7s ease"><svg width="220" height="193" viewBox="0 0 867 762" style="width:min(110px,24vmin);height:auto;overflow:visible"><g fill="#8E1B14"><path id="p0" d="M193.875 761.596L509.852 637.445L443.927 469.609L295.786 527.802L167.869 202.143L0 268.067L193.875 761.596Z"/><path id="p1" d="M404.637 382.967C477.547 382.967 536.652 323.861 536.652 250.952C536.652 178.042 477.547 118.937 404.637 118.937C331.727 118.937 272.622 178.042 272.622 250.952C272.622 323.861 331.727 382.967 404.637 382.967Z"/><path id="p2" d="M712.65 327.753C597.059 266.62 537.776 152.086 580.172 71.8855C622.602 -8.28186 750.652 -23.7469 866.211 37.3864L712.65 327.753Z"/><path id="p3" d="M559.056 618.12C674.614 679.253 802.664 663.788 845.094 583.621C887.491 503.421 828.208 388.886 712.649 327.753L559.056 618.12Z"/></g></svg><div style="font-family:DieG,sans-serif;font-weight:100;font-size:max(16px,min(36px,3vmin));letter-spacing:.02em;font-variant-numeric:tabular-nums;transform:translate(calc(min(110px,24vmin)*.11),calc(min(110px,24vmin)*-.04))"><span id="pc">0</span>%</div></div><script>(function(){var F=[[-180,120,-30],[0,-220,0],[200,-160,40],[160,220,-35]];function render(q){for(var i=0;i<4;i++){var s=i*.25,k=Math.min(1,Math.max(0,(q-s)/.22)),e=1-Math.pow(1-k,3),f=F[i],el=document.getElementById('p'+i);el.setAttribute('opacity',k>0?1:0);el.setAttribute('transform','translate('+(f[0]*(1-e))+' '+(f[1]*(1-e))+') rotate('+(f[2]*(1-e))+' 430 380)')}}var D=2600,t0=null,pc=document.getElementById('pc'),ld=document.getElementById('ldr'),stay=new URLSearchParams(location.search).get('loader')==='hold';document.documentElement.classList.add('los-loading');function ease(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}var held=[];function hold(){held=document.getAnimations().filter(function(a){var t=a.effect&&a.effect.getTiming();return t&&t.iterations!==Infinity&&ld&&!ld.contains(a.effect.target)});held.forEach(function(a){a.pause();a.currentTime=0})}function done(){if(stay)return;ld.style.opacity=0;ld.style.pointerEvents='none';document.documentElement.classList.remove('los-loading');held.forEach(function(a){a.play()});setTimeout(function(){ld.remove()},800)}function f(){var now=performance.now();if(t0===null)t0=now;var p=Math.min(1,(now-t0)/D),q=ease(p);pc.textContent=Math.round(q*100);render(q);if(p<1)setTimeout(f,16);else setTimeout(done,350)}addEventListener('DOMContentLoaded',hold);f()})()</script>
+<style>html.los-loading{overflow:hidden}</style>
+<div class="viewport" id="vp">
+ <div class="stage" id="stage">
+
+  <header class="top">
+    <nav class="nav"><a>Episodes</a><a>Articles</a><a>Gallery</a><a>About</a></nav>
+    <a class="logo" aria-label="Let Objects Speak">
+      <svg class="t2a" viewBox="0 0 94.8369 83.383" aria-hidden="true"><path d="M21.2254 83.383L55.8192 69.7935L49.0337 52.5197L31.7136 59.3237L17.2738 22.5648L0 29.3504L21.2254 83.383Z"/><path d="M42.8506 42.5012C50.8335 42.5012 57.3049 36.0298 57.3049 28.0469C57.3049 20.0641 50.8335 13.5927 42.8506 13.5927C34.8678 13.5927 28.3964 20.0641 28.3964 28.0469C28.3964 36.0298 34.8678 42.5012 42.8506 42.5012Z"/><path d="M78.022 35.8848C65.3694 29.1929 58.8765 16.651 63.5198 7.87182C68.1631 -0.907369 82.1843 -2.5994 94.8369 4.09256L78.022 35.8848Z"/><path d="M61.2074 67.6773C73.8601 74.3692 87.8812 72.6772 92.5245 63.898C97.1678 55.1188 90.675 42.5769 78.0223 35.885L61.2074 67.6773Z"/></svg>
+      <span>Let<br>objects<br>speak</span>
+    </a>
+    <div class="tools">
+      <a aria-label="Search"><svg viewBox="0 0 20 20"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="13" y1="13" x2="18" y2="18" stroke="currentColor" stroke-width="1.6"/></svg></a>
+      <a class="lang" aria-label="Language: English / עברית" title="English / עברית"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="10" cy="10" rx="3.6" ry="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="2" y1="10" x2="18" y2="10" stroke="currentColor" stroke-width="1.5"/></svg></a>
+    </div>
+  </header>
+
+  <section class="block">
+    <span class="w" id="wL" style="left:14px;top:22px">Let</span>
+    <span class="w" id="wO" style="right:18px;top:248px">Objects</span>
+    <span class="w" id="wS" style="left:200px;top:479px">Speak</span>
+    <p class="cap"><i>a film series</i>Ten objects, ten stories -<br>told by the objects themselves</p>
+    <p class="now" id="now"><span class="t"><b id="nowName"></b><span id="nowMeta"></span></span></p>
+  </section>
+
+  <!-- objects: height / top in the 1440×900 canvas, centred on x = 720 -->
+  <div class="objects" id="objects"></div>
+
+ </div>
+</div>
+<section class="intro" id="intro" aria-label="What is LOS">
+ <div class="stage" id="stage4">
+  <div class="rv" style="position:absolute;left:80px;top:190px;width:640px"><p class="e">What is LOS</p><div class="hd">Every object<br>has a story.</div></div>
+  <div class="rv d2" style="position:absolute;left:880px;top:215px;width:480px"><p class="p">Let Objects Speak is a documentary film series on Jewish art and Judaica in museum collections around the world. Each episode stands in front of one object and listens: who made it, who held it, what it has seen.</p><a class="lnk" href="#about">About the series</a></div>
+ </div>
+</section>
+
+<section class="films" id="films" aria-label="Featured films">
+ <div class="stage" id="stage3">
+  <div class="sf" id="seriesF" role="tablist" aria-label="Series"></div>
+  <div class="soonbox" id="soonbox"><svg class="pc" viewBox="-40 -40 80 80"><path transform="translate(-42.85 -28.05)" d="M42.8506 42.5012C50.8335 42.5012 57.3049 36.0298 57.3049 28.0469C57.3049 20.0641 50.8335 13.5927 42.8506 13.5927C34.8678 13.5927 28.3964 20.0641 28.3964 28.0469C28.3964 36.0298 34.8678 42.5012 42.8506 42.5012Z"/></svg><p class="e"></p><div class="nm"></div><p class="t"></p><a class="j" href="#about"></a></div>
+  <div class="persp" id="filmsP"></div>
+  <button class="arw in" id="filmsL" style="left:80px" aria-label="Previous episode"><svg viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="46" fill="#F5F3EF"/><g class="g"><path d="M31 46H59M48.4 33.4L61 46L48.4 58.6" fill="none" stroke="#0B0B0B" stroke-width="7" stroke-linecap="square"/></g></svg></button>
+  <button class="arw in" id="filmsR" style="right:80px" aria-label="Next episode"><svg viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="46" fill="#F5F3EF"/><g class="g"><path d="M31 46H59M48.4 33.4L61 46L48.4 58.6" fill="none" stroke="#0B0B0B" stroke-width="7" stroke-linecap="square"/></g></svg></button>
+  <div class="cap" id="filmsCap"></div>
+  <p class="m foot in" style="position:absolute;left:80px;top:820px"><b style="font-weight:800">Featured films</b><br>Jewish Art in Museums Around the World</p>
+  <p class="foot in" style="position:absolute;right:80px;top:836px"><a class="lnk" href="https://www.bac.org.il/videos/?seriesID=1034" target="_blank" rel="noopener">All episodes</a></p>
+ </div>
+</section>
+
+<!-- section 3: Journal ("Numbered panels"). Titles, dates and covers are placeholders until the articles exist.
+     Panel numbers (01 / 05) and positions are set by the script, so filtering keeps them in order. -->
+<section class="arts" id="arts" aria-label="Journal">
+ <div class="stage" id="stage5">
+  <div class="in" style="position:absolute;left:80px;top:90px;width:760px"><p class="e" style="margin-bottom:18px">Journal</p><div class="hd">Latest stories</div></div>
+  <a class="lnk in" style="position:absolute;right:80px;top:210px" href="#">All articles →</a>
+  <div class="filt in" role="group" aria-label="Filter by category"><button class="on" data-c="all">All</button><button data-c="Essay">Essays</button><button data-c="Object note">Object notes</button><button data-c="Interview">Interviews</button></div>
+  <a class="pn in" data-c="Essay" style="left:80px" href="#"><span class="big">01<small> / 05</small></span><span class="cov"><img src="img/photo/rimonim.jpg" alt=""></span><span class="m"><b style="font-weight:800">Essay</b></span><span class="ti">The silver bells of the Torah</span><span class="ex">Before anyone reads a word, the scroll is heard. A short history of silver that was made to be heard.</span><span class="m dt"><span>Nov 12, 2026 · 8 min</span></span></a>
+  <a class="pn in" data-c="Essay" style="left:400px" href="#"><span class="big">02<small> / 05</small></span><span class="cov arch"><img src="img/mosaic/m4.jpg" alt=""></span><span class="m"><b style="font-weight:800">Essay</b></span><span class="ti">Reading between the letters</span><span class="ex">What the margins of an old prayer book tell us about the people who held it.</span><span class="m dt"><span>Nov 5, 2026 · 6 min</span></span></a>
+  <a class="pn in" data-c="Object note" style="left:720px" href="#"><span class="big">03<small> / 05</small></span><span class="cov"><img src="img/mosaic/m8.jpg" alt=""></span><span class="m"><b style="font-weight:800">Object note</b></span><span class="ti">A name worn close</span><span class="ex">A small brass pendant from Terezin, and the name it was made to carry.</span><span class="m dt"><span>Oct 29, 2026 · 4 min</span></span></a>
+  <a class="pn in" data-c="Essay" style="left:1040px" href="#"><span class="big">04<small> / 05</small></span><span class="cov arch"><img src="img/photo/lamp.jpg" alt=""></span><span class="m"><b style="font-weight:800">Essay</b></span><span class="ti">Light against the demons</span><span class="ex">Clay lamps, incantation bowls and the long human habit of lighting the dark.</span><span class="m dt"><span>Oct 22, 2026 · 5 min</span></span></a>
+  <a class="pn in" data-c="Interview" style="left:1360px" href="#"><span class="big">05<small> / 05</small></span><span class="cov"><img src="img/mosaic/m6.jpg" alt=""></span><span class="m"><b style="font-weight:800">Interview</b></span><span class="ti">What a painted box remembers</span><span class="ex">A conservator on the layers of paint, repair and touch on a single wooden box.</span><span class="m dt"><span>Oct 15, 2026 · 10 min</span></span></a>
+  <div class="rule in" style="left:1360px"></div>
+ </div>
+</section>
+
+<!-- section 4: Beit Avi Chai. Copy is placeholder until the client confirms it. -->
+<section class="bac" id="bac" aria-label="Beit Avi Chai">
+ <div class="stage" id="stage6">
+  <div class="in" style="position:absolute;left:80px;top:120px;width:600px"><p class="e" style="margin-bottom:22px">Produced by</p><div class="hd">Made at<br>Beit Avi Chai</div></div>
+  <img class="logo in" src="img/bac-logo.png" alt="Beit Avi Chai">
+  <div class="in d2" style="position:absolute;left:780px;top:128px;width:580px">
+   <p class="body">Beit Avi Chai is a cultural center in Jerusalem dedicated to Jewish culture and ideas. Through talks, performances, films and online series, it opens Jewish heritage to everyone.</p>
+   <p class="body">Let Objects Speak is one of its film series. Each season is researched, filmed and published by Beit Avi Chai, together with museums around the world.</p>
+   <p class="body">More series, talks and events are waiting on the Beit Avi Chai website.</p>
+   <a class="cta" href="https://www.bac.org.il" target="_blank" rel="noopener">Visit Beit Avi Chai <i>↗</i></a>
+  </div>
+ </div>
+</section>
+
+<!-- footer: keeps the "Assembly" mark + scatter loop of the old About section; only the text column changed.
+     id stays "about" because the scroll script reads it. Link hrefs are placeholders until the pages exist. -->
+<footer class="about" id="about" aria-label="Footer">
+ <div class="pin">
+  <div class="stage" id="stage2">
+   <svg class="f" id="abSvg" viewBox="0 0 1440 520" aria-hidden="true"></svg>
+   <div class="ab-tx">
+    <nav class="t col fx" style="left:600px" aria-label="Explore"><h3>Explore</h3><a href="#">Episodes</a><a href="#">Articles</a><a href="#">Gallery</a><a href="#">About</a></nav>
+    <nav class="t col fx" style="left:800px" aria-label="Follow"><h3>Follow</h3><a href="#">YouTube</a><a href="#">Instagram</a><a href="#">Facebook</a><a href="#">Contact</a></nav>
+    <form class="t fx" style="left:1060px;width:340px" onsubmit="return false"><h3>Newsletter</h3><p class="b">New episodes and stories, once a month.</p>
+     <label class="field"><input type="email" placeholder="Your email" aria-label="Your email"><button type="submit" aria-label="Subscribe">→</button></label></form>
+    <a class="t fx ft-bac" style="left:auto;right:64px;top:352px" href="https://www.bac.org.il/en" target="_blank" rel="noopener" aria-label="Beit Avi Chai"><svg class="bac-logo" fill="currentColor" role="img" aria-label="Beit Avi Chai" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 431.81 210.51"><g><path d="m55.9,133.3c.72-2.4,1.47-4.79,2.25-7.16.71-2.13,1.44-4.23,2.2-6.32.12-.34.24-.68.36-1.01-.36-.19-.73-.36-1.1-.54-9.46-4.54-19.6-7.18-30.06-7.73v9.27c7.82.71,14.82,3.48,20.82,8.23,1.95,1.54,3.79,3.3,5.53,5.26"/><path d="m121.68,117.22c-.11.11-.22.23-.33.35-1.59,4.88-3.05,9.88-4.36,15,10.09,23.36,15.45,49.47,15.45,76.51,0,.51,0,.98,0,1.43h1.95c0-.6-.01-1.19-.01-1.61,0-30.73,6.33-59.81,17.84-81.89,11.2-21.5,26.19-34.22,42.38-36.07v-13.15c-23.33,1.6-51.03,16.53-72.93,39.43"/><path d="m77.79,210.41c.02-.89.03-1.83.03-2.46,0-2.35-.03-4.71-.1-7.04-.74-27.71-5.82-53.56-14.64-74.88-.18.52-.36,1.05-.53,1.57-1.11,3.36-2.15,6.75-3.12,10.17-.28.96-.55,1.94-.81,2.91-.28,1.01-.54,2.04-.81,3.06-5.29,20.59-7.96,42.05-7.96,64.02,0,.91,0,1.79,0,2.69,3.11-.06,7.27-.08,12.48-.08,2.82,0,5.97,0,9.43.01.75,0,1.52,0,2.31,0,.76,0,1.53,0,2.32,0"/><path d="m148.48,17.3c-19.23,10.65-36.5,25.67-51.3,44.66-4.97,6.37-9.58,13.08-13.82,20.11,3.42,3.47,6.71,7.15,9.86,11.03,7.06,8.71,13.24,18.19,18.47,28.29.38.75.77,1.5,1.14,2.25.38.76.76,1.52,1.12,2.28,0,.01,0,.02.01.03,0-.02,0-.04.02-.06.51-1.84,1.05-3.66,1.6-5.46.54-1.78,1.1-3.55,1.68-5.3,4.34-13.13,9.68-25.32,15.92-36.27,9.62-16.89,21.04-30.27,33.95-39.79,12.9-9.51,26.93-14.88,41.72-15.97V0c-20.97.89-41.28,6.71-60.39,17.3"/><path d="m105.82,210.5h21.99c0-.45,0-.93,0-1.43,0-24.18-4.38-47.56-12.66-68.82-.49-1.25-.98-2.5-1.51-3.74-.49-1.19-1-2.37-1.52-3.54-.45-1.01-.9-2.01-1.36-3-.37-.79-.74-1.57-1.12-2.35-.37-.78-.76-1.55-1.14-2.31-5.28-10.49-11.59-20.31-18.87-29.28-2.8-3.44-5.7-6.72-8.7-9.81-.55-.58-1.11-1.14-1.68-1.7-.57-.57-1.14-1.14-1.72-1.69C55.47,61.48,28.52,49.3,0,48.01v16.95c11.87.93,23.01,5.12,33.13,12.48,10.21,7.41,19.17,17.89,26.64,31.12.97,1.72,1.92,3.49,2.83,5.29.16.31.32.63.47.94.31.62.62,1.25.92,1.88h0c.26.55.52,1.1.78,1.65h0c.2.43.4.86.59,1.28.34.76.68,1.52,1.01,2.28,7.36,17.01,12.34,36.94,14.63,58.43.27,2.56.51,5.15.71,7.76h0c.32,4.25.54,8.55.65,12.9.06,2.31.09,4.63.09,6.96,0,.65-.01,1.59-.02,2.48l23.39.08Z"/><path d="m62.79,119.88c.07.03.13.07.18.1-.04-.09-.08-.18-.12-.27-.02.05-.04.11-.07.17"/><path d="m61.36,116.56c.04.07.07.15.11.22.02-.04.04-.09.06-.13-.06-.03-.11-.06-.16-.08"/></g><g><path d="m242.16,148.85c0,7.69-7.28,11.26-17.23,11.26h-13.87v-38.45h13.32c10.09,0,16.48,2.54,16.48,9.75,0,4.05-2.47,6.87-7.62,8.58,5.77,1.03,8.93,4.12,8.93,8.86Zm-22.04-20.87v9.68h3.98c4.53,0,7.48-1.65,7.48-5.01,0-3.16-2.75-4.67-7.76-4.67h-3.71Zm12.5,20.6c0-3.43-3.64-4.88-7.42-4.88h-5.08v10.02h3.57c5.49,0,8.93-1.51,8.93-5.15Z"/><path d="m255.89,128.6v8.72h14.97v6.59h-14.97v9.27h15.66v6.94h-24.72v-38.45h24.72v6.94h-15.66Z"/><path d="m277.04,121.66h9.06v38.45h-9.06v-38.45Z"/><path d="m320.85,129.01h-10.71v31.1h-9.48v-31.1h-10.64v-7.35h30.83v7.35Z"/><path d="m233.02,201.92h-13.6l-2.33,8.24h-9.41l11.95-38.45h13.32l11.88,38.45h-9.48l-2.33-8.24Zm-1.85-6.52l-4.88-17.37-5.01,17.37h9.89Z"/><path d="m280.61,171.71l-12.36,38.45h-12.43l-12.36-38.45h9.82l8.79,30.83,8.72-30.83h9.82Z"/><path d="m284.66,171.71h9.06v38.45h-9.06v-38.45Z"/><path d="m309.86,191.76c0-14.14,8.03-20.39,19.64-20.39,3.16,0,6.04.41,8.58,1.58v7.42c-2.4-.96-5.15-1.24-7.83-1.24-6.52,0-10.92,3.71-10.92,11.4,0,8.45,3.98,12.29,11.12,12.29,2.54,0,5.29-.34,7.62-1.51v7.55c-3.16,1.17-6.45,1.65-9.96,1.65-10.71,0-18.27-6.25-18.27-18.75Z"/><path d="m406.6,201.92h-13.6l-2.33,8.24h-9.41l11.95-38.45h13.32l11.88,38.45h-9.48l-2.33-8.24Zm-1.85-6.52l-4.88-17.37-5.01,17.37h9.89Z"/><path d="m377.31,171.71v38.45h-9.06v-16.07h-15.86v16.07h-9.06v-38.45h9.06v14.69h15.86v-14.69h9.06Z"/><path d="m422.75,171.71h9.06v38.45h-9.06v-38.45Z"/></g></svg></a>
+   </div>
+   <div class="ab-bar"><span>© 2026 LOS · Let Objects Speak</span><span><a href="#">Privacy Policy</a><a href="#">Terms of Use</a><a href="#">Accessibility</a><a href="#">Cookies</a></span></div>
+  </div>
+ </div>
+</footer>
+
+<!-- 3D scans: Smithsonian Open Access (CC0), wrapped as JS (models/<id>.js) so the page also works from file://.
+     One object per visit: a different object on every load / refresh; only that model is loaded. -->
+<script>
+const OBJECTS = [   // the objects of the six episodes, in episode order (same as index.html)
+  {id:"klimt",    name:"Adele Bloch-Bauer I",          meta:"Gustav Klimt · 1907"},
+  {id:"bible",    name:"The Cloisters Hebrew Bible",   meta:"Spain or Portugal · 1300-1350"},
+  {id:"haggadah", name:"The Washington Haggadah",      meta:"Joel ben Simeon · 1478"},
+  {id:"terezin",  name:"Charm necklace",               meta:"Terezín · 1943"},
+  {id:"rothko",   name:"Hierarchical Birds",           meta:"Mark Rothko · 1942"},
+  {id:"esther",   name:"Esther before Ahasuerus",      meta:"Artemisia Gentileschi · c. 1628-35"},
+];
+
+// pick the object for this visit: ?o=N forces one; otherwise random, never the same as last visit
+function pick(){
+  const q = new URLSearchParams(location.search);
+  if (q.has('o')) return Math.min(Math.max(+q.get('o') || 0, 0), OBJECTS.length - 1);
+  let last = -1;
+  try { last = +localStorage.getItem('los-last-object'); } catch (e) {}
+  let n;
+  do { n = Math.floor(Math.random() * OBJECTS.length); } while (OBJECTS.length > 1 && n === last);
+  try { localStorage.setItem('los-last-object', n); } catch (e) {}
+  return n;
+}
+const obj = OBJECTS[pick()];
+
+document.getElementById('nowName').textContent = obj.name;
+document.getElementById('nowMeta').textContent = obj.meta;
+
+// the small meta line must never be wider than the bold name: break it into lines
+// (greedy, at the " · " separators first - dropped at line ends - then at spaces)
+function fitMeta(){
+  const nm = document.getElementById('nowName'), mt = document.getElementById('nowMeta');
+  const probe = (host, txt) => { const e = document.createElement('span'); e.textContent = txt; e.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap'; host.appendChild(e); const w = e.offsetWidth; e.remove(); return w; };
+  const max = probe(nm, obj.name) + 1, fits = t => probe(mt, t) <= max;
+  mt.textContent = '';
+  const lines = [];
+  obj.meta.split(' · ').forEach(part => {
+    const cur = lines.length ? lines[lines.length - 1] : null;
+    if (cur !== null && fits(cur + ' · ' + part)) { lines[lines.length - 1] = cur + ' · ' + part; return; }
+    if (fits(part)) { lines.push(part); return; }
+    let line = '';                                   // part alone too wide: wrap it word by word
+    // words; a non-breaking group ("17th\u00a0century") is split only if it can't fit on its own
+    const words = part.split(' ').flatMap(w => fits(w) ? [w] : w.split('\u00a0'));
+    words.forEach(w => { if (line && !fits(line + ' ' + w)) { lines.push(line); line = w; } else line = line ? line + ' ' + w : w; });
+    if (line) lines.push(line);
+  });
+  lines.forEach((l, i) => { if (i) mt.appendChild(document.createElement('br')); mt.appendChild(document.createTextNode(l)); });
+}
+fitMeta(); document.fonts && document.fonts.ready.then(fitMeta);
+
+// load only this object's model, then show it (it floats facing front, slightly angled, and sways gently)
+const tag = document.createElement('script');
+tag.src = `models/${obj.id}.js`;
+tag.onload = () => {
+  const d = document.createElement('div');
+  d.className = 'o';
+  d.innerHTML = `<div class="float">
+    <model-viewer src="${window.LOS_MODELS[obj.id]}" alt="${obj.name}"
+      interaction-prompt="none" camera-controls disable-zoom disable-pan
+      camera-orbit="-20deg 84deg 105%" field-of-view="26deg" interpolation-decay="200"
+      environment-image="neutral" exposure="1.05" shadow-intensity="1.1" shadow-softness="0.9"
+      loading="eager"></model-viewer></div>`;
+  document.getElementById('objects').appendChild(d);
+  const mv = d.querySelector('model-viewer');
+  (window.LOS_READY_WAIT = window.LOS_READY_WAIT || []).push(new Promise(res => { mv.addEventListener('load', res, {once:true}); mv.addEventListener('error', res, {once:true}); }));
+  mv.addEventListener('progress', e => { window.LOS_MV_PROGRESS = e.detail.totalProgress; });
+  mv.addEventListener('load', () => d.classList.add('on'), {once:true});
+  // no turning (2026-12-08): the object stays facing us, seen a little from the side (-20deg) so it reads as 3D,
+  // and only sways gently (a few degrees of yaw and tilt) while it floats
+  // 2026-12-08: softer sway, and the object can be turned by hand (drag); 1.2 s after letting go it glides back to the front
+  let held = false, back = 0;
+  mv.addEventListener('pointerdown', () => { held = true; clearTimeout(back); });
+  addEventListener('pointerup', () => { if (!held) return; back = setTimeout(() => held = false, 1200); });
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  (function sway(t){
+    if (!held){
+      const yaw = -20 + (still ? 0 : 2*Math.sin(t/3600)), tilt = 84 + (still ? 0 : 1*Math.sin(t/4600 + 1));
+      mv.cameraOrbit = `${yaw.toFixed(2)}deg ${tilt.toFixed(2)}deg 105%`;
+    }
+    requestAnimationFrame(sway);
+  })(performance.now());
+};
+document.body.appendChild(tag);
+
+// scale the 1440×900 stage to the window width
+const stages = [document.getElementById('stage'), document.getElementById('stage2'), document.getElementById('stage3'), document.getElementById('stage4'), document.getElementById('stage5'), document.getElementById('stage6')];
+function fit(){ stages.forEach(st => st.style.transform = `scale(${innerWidth / 1440})`); }
+addEventListener('resize', fit); fit();
+</script>
+<script>
+// ---- section 2: "Assembly" (layout C). Progress 0 = the section's top reaches the bottom of the screen,
+// 1 = the section's bottom meets the bottom of the screen (end of the pin). Pieces go from scattered to the mark.
+// Pieces drawn around their own centre at angle 0; a pose is [x, y, angle, scale] per piece in logo units
+// (the 1025×734 master). HOME places them exactly as the master mark.
+const SHAPE = [   // T2A pieces, each around its own centre
+  '<path transform="translate(-27.91 -52.97)" d="M21.2254 83.383L55.8192 69.7935L49.0337 52.5197L31.7136 59.3237L17.2738 22.5648L0 29.3504L21.2254 83.383Z"/>',
+  '<path transform="translate(-42.85 -28.05)" d="M42.8506 42.5012C50.8335 42.5012 57.3049 36.0298 57.3049 28.0469C57.3049 20.0641 50.8335 13.5927 42.8506 13.5927C34.8678 13.5927 28.3964 20.0641 28.3964 28.0469C28.3964 36.0298 34.8678 42.5012 42.8506 42.5012Z"/>',
+  '<path transform="translate(-76.86 -17.49)" d="M78.022 35.8848C65.3694 29.1929 58.8765 16.651 63.5198 7.87182C68.1631 -0.907369 82.1843 -2.5994 94.8369 4.09256L78.022 35.8848Z"/>',
+  '<path transform="translate(-78.1 -54.3)" d="M61.2074 67.6773C73.8601 74.3692 87.8812 72.6772 92.5245 63.898C97.1678 55.1188 90.675 42.5769 78.0223 35.885L61.2074 67.6773Z"/>'
+];
+const HOME = [[27.91,52.97,0,1],[42.85,28.05,0,1],[76.86,17.49,0,1],[78.1,54.3,0,1]];
+// "Scatter" (chosen from morph-options.html, option 04): once the mark is assembled it breaks into a slowly
+// floating field, re-scatters into a second field, and gathers back into LOS. Loops while the section is in view.
+const FIELD_A = [[7.46,66.78,-32,0.8],[126.10,-9.49,0,0.7],[85.42,82.03,58,0.75],[265.08,73.56,248,0.75]];
+const FIELD_B = [[302.37,68.47,74,0.8],[19.32,-6.10,0,0.75],[160.00,63.39,150,0.7],[65.08,5.76,200,0.75]];
+const SCATTER = [{p:HOME, hold:1600}, {p:FIELD_A, dur:1500, hold:1800, d:40, e:'out', f:2},
+                 {p:FIELD_B, dur:1600, hold:1800, d:40, f:2}, {p:HOME, dur:1500, hold:0, d:50}];
+(function(){
+  const NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('abSvg');
+  const X = 108, Y = 133, K = 2.95;                          // the assembled mark: 430×308 at (60, 90) - compact footer
+  const mk = (t, a = {}) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const g = mk('g', {transform:`translate(${X} ${Y}) scale(${K})`, style:'fill:var(--paper)'}); svg.appendChild(g);
+  const els = SHAPE.map(s => { const e = mk('g', {class:'pc'}); e.innerHTML = s; g.appendChild(e); return e; });
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const lerp = (a, b, u) => a + (b - a)*u;
+  const near = (from, to) => to + 360*Math.round((from - to)/360);
+  const smooth = u => { u = clamp(u); return u*u*(3 - 2*u); };
+  const EASE = {io: u => u < .5 ? 4*u*u*u : 1 - Math.pow(-2*u + 2, 3)/2, out: u => 1 - Math.pow(1 - u, 3)};
+  const noise = (t, i, a) => [a*Math.sin(t/1700 + i*1.3), a*.8*Math.cos(t/2100 + i*.9), a*2.4*Math.sin(t/1900 + i*2.1)];
+
+  // assembly: the pieces are already inside the footer, scattered as in the loop's last field (FIELD_B),
+  // and gather into the mark on first arrival; then the Scatter loop takes over (LOS > A > B > LOS)
+  const START = FIELD_B.map((f, i) => [f[0], f[1], near(HOME[i][2], f[2]), f[3]]);
+  const assembled = p => HOME.map((h, i) => { const e = EASE.out(clamp((p - i*.04) / .74)), s = START[i];   // home by p ≈ .9
+    return [lerp(s[0], h[0], e), lerp(s[1], h[1], e), lerp(s[2], h[2], e), lerp(s[3], h[3], e)]; });
+
+  // scatter timeline
+  const steps = SCATTER.map(s => ({dur:0, hold:0, d:0, e:'io', f:0, ...s}));
+  for (let k = 1; k < steps.length; k++) steps[k].p = steps[k].p.map((p, i) => [p[0], p[1], near(steps[k-1].p[i][2], p[2]), p[3]]);
+  let T = 0;
+  steps.forEach(s => { s.del = HOME.map((_, i) => i*s.d); s.t0 = T; s.len = s.dur + (HOME.length - 1)*s.d + s.hold; T += s.len; });
+  function scatter(time){
+    const tt = time % T, k = Math.max(0, steps.findIndex(s => tt >= s.t0 && tt < s.t0 + s.len));
+    const s = steps[k], prev = steps[k ? k - 1 : steps.length - 1], loc = tt - s.t0; let avg = 0;
+    const P = s.p.map((to, i) => { const from = k ? prev.p[i] : to;
+      const u = s.dur ? clamp((loc - s.del[i]) / s.dur) : 1, e = EASE[s.e](u); avg += e/HOME.length;
+      return [lerp(from[0], to[0], e), lerp(from[1], to[1], e), lerp(near(to[2], from[2]), to[2], e), lerp(from[3], to[3], e)]; });
+    const a = lerp(k ? prev.f : s.f, s.f, avg);
+    if (a) P.forEach((p, i) => { const n = noise(time, i, a); p[0] += n[0]; p[1] += n[1]; p[2] += n[2]; });
+    return P;
+  }
+
+  const sec = document.getElementById('about');
+  const q = new URLSearchParams(location.search), still = q.has('still'), fixedP = q.get('p');   // ?p=0..1 freezes the progress (review)
+  const fixedT = q.has('t') ? +q.get('t') : null;                                                // ?t=ms freezes the scatter clock (review)
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // first arrival (2026-11-19): the mark is NOT scroll-driven any more. It waits scattered (START) until the footer
+  // is well in view, holds a moment so the scattered state reads, then assembles by itself; after that it stays
+  // assembled and only the Scatter loop runs while the footer is visible.
+  const HOLD = 700, BUILD = 1900;                          // ms scattered on screen, ms to assemble
+  let cur = still ? 1 : fixedP !== null ? clamp(+fixedP) : 0, seen = null;
+  let on = false, w = 0, clock = null, last = performance.now();
+  (function loop(now){
+    const dt = Math.min(now - last, 64); last = now;
+    if (!still && fixedP === null && cur < 1){
+      const r = sec.getBoundingClientRect(), shown = clamp((innerHeight - r.top) / Math.min(r.height, innerHeight));
+      const ready = !document.documentElement.classList.contains('los-loading');
+      if (seen === null && ready && innerHeight > 0 && r.top < innerHeight && shown >= .6) seen = now;   // guard: window of height 0
+      if (seen !== null && now - seen > (calm ? 0 : HOLD)) cur = calm ? 1 : clamp(cur + dt/BUILD);
+    }
+    // text fades in as soon as the footer is reached, without waiting for the mark to assemble
+    const next = seen !== null || cur >= .55;
+    if (next !== on){ on = next; sec.classList.toggle('on', on); }
+    // once the mark is home the scatter loop takes over; scrolling back up blends it back into the scroll pose
+    const r = sec.getBoundingClientRect(), visible = r.bottom > 0 && r.top < innerHeight;
+    const live = !calm && cur >= .92 && visible;
+    w = clamp(w + (live ? 1 : -1) * dt/600);
+    if (w > 0 && clock === null) clock = 0;
+    if (clock !== null) clock = fixedT !== null ? fixedT : clock + dt;
+    if (w === 0 && !live) clock = null;                     // next time it starts again from LOS
+    const A = assembled(cur), S = clock !== null ? scatter(clock) : HOME, e = smooth(w);
+    A.forEach((a, i) => { const b = S[i];
+      const p = [lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], near(a[2], b[2]), e), lerp(a[3], b[3], e)];
+      els[i].setAttribute('transform', `translate(${p[0].toFixed(2)} ${p[1].toFixed(2)}) rotate(${p[2].toFixed(3)}) scale(${p[3].toFixed(4)})`); });
+    requestAnimationFrame(loop);
+  })(last);
+})();
+</script>
+
+<script>
+// title spacing toggle: "touch" = letters touch (-.045em), "space" = airier than before (+.03em).
+const TRACK = {touch: -0.045, space: 0.03};
+// line gap = letter gap. Average space between neighbouring letters in Die Grotesk 800 (measured from the
+// glyph outlines) = 0.0192em of side bearings + the tracking, so the space between lines uses the same value.
+// Vertical metrics at line-height .8: cap top = span top + 0.034em, baseline = span top + 0.764em, cap height 0.73em.
+let FS = 300, BLOCK_H = 753; const SB = 0.0192, AIR = 50;   // AIR: empty band under the nav, the title is centred in the area below it
+function setTitle(m){
+  const els = ['wL', 'wO', 'wS'].map(id => document.getElementById(id));
+  els.forEach(e => { e.style.letterSpacing = TRACK[m] + 'em'; e.style.fontSize = FS + 'px'; });
+  const gap = (SB + TRACK[m]) * FS;                       // px, same horizontally and vertically
+  const capTop = AIR + (BLOCK_H - AIR - (3 * 0.73 * FS + 2 * gap)) / 2; // title centred between the nav band and the bottom of the light block
+  els.forEach((e, i) => e.style.top = (capTop + i * (0.73 * FS + gap) - 0.034 * FS) + 'px');
+  document.querySelectorAll('#tt button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  try { localStorage.setItem('los-title-track', m); } catch (e) {}
+}
+setTitle('space');   // decided 2026-11-17: titles are always spaced, never touching
+
+// fit the hero to the screen (2026-12-08): the title is never cut and the moving strip under it is always visible.
+// The hero (nav + light block) gets the screen height minus the strip; if that is less than the 817 px design height,
+// the block gets shorter, the title smaller (still centred, same spacing) and the object scales with it.
+function fitHero(){
+  const k = innerWidth / 1440, tick = document.querySelector('.tick'), th = tick ? tick.offsetHeight : 38;
+  const H = Math.min(817, Math.max(560, (innerHeight - th) / k));          // design px
+  document.getElementById('vp').style.height = (H * k) + 'px';
+  document.querySelector('.block').style.height = (H - 64) + 'px';
+  BLOCK_H = H - 64;
+  FS = Math.min(300, (BLOCK_H - AIR - 16) / (3 * 0.73 + 2 * (SB + TRACK.space)));
+  setTitle('space');
+  const f = H / 817, o = document.getElementById('objects');
+  o.style.transformOrigin = '720px 64px'; o.style.transform = f < 1 ? `scale(${f})` : '';
+}
+addEventListener('resize', fitHero); fitHero();
+</script>
+<script>
+// ---- featured films: "Coverflow". Opening frames of the existing season (bac.org.il/videos/?seriesID=1034), see img/films/SOURCES.txt.
+// Auto-advances every 4s (pauses while the pointer is over the section); arrows and clicks on a side frame move it.
+(function(){
+  const V = id => 'https://www.bac.org.il/videos/?videoID=' + id;
+  // ---- series (2026-12-08): Berlin, New York, Russia are out, the United Kingdom is coming. Only New York's six episodes are
+  // in the site so far; Berlin and Russia show placeholder frames until their episodes arrive. All visible words are in T / SERIES.
+  const T = {series:'Series', episode:'Episode', watch:'Watch the episode', soonText:'The next series travels to new museums and new objects. Join the newsletter to hear when the first episode is out.', join:'Join the newsletter', ph:'Title to come'};
+  const SERIES = [
+    {k:'berlin', n:'01', name:'Berlin',         meta:'Out now'},
+    {k:'ny',     n:'02', name:'New York',       meta:'6 episodes'},
+    {k:'russia', n:'03', name:'Russia',         meta:'Out now'},
+    {k:'uk',     n:'04', name:'United Kingdom', meta:'Coming soon', soon:true}
+  ];
+  const START = 1;   // New York opens first (its episodes are the real ones)
+  const FILMS = [   // New York: the six real episodes (title-card posters; links '#' until the episodes are public)
+    {img:'klimt',    n:'01', t:'Adele Bloch-Bauer I',                u:'#'},
+    {img:'bible',    n:'02', t:'The Cloisters Hebrew Bible',         u:'#'},
+    {img:'haggadah', n:'03', t:'Joel ben Simeon',                    u:'#'},
+    {img:'terezin',  n:'04', t:'Decoding the Art of Theresienstadt', u:'#'},
+    {img:'rothko',   n:'05', t:'Mark Rothko',                        u:'#'},
+    {img:'esther',   n:'06', t:'Esther: Portrait of a Queen',        u:'#'}
+  ];
+  // "Flat row" (films-flat-options.html, option 01, chosen 2026-11-19): no perspective, no rotation. Big frame in the middle,
+  // neighbours smaller on the same centre line, cut by the screen edge. A frame that wraps from one end to the other jumps unanimated.
+  const PH = k => Array.from({length:6}, (_, i) => ({ph:k, n:String(i + 1).padStart(2, '0'), t:T.ph, u:'#'}));
+  const LISTS = {berlin:PH('Berlin'), ny:FILMS, russia:PH('Russia'), uk:[]};
+  let list = LISTS[SERIES[START].k], N = list.length;
+  const CY = 422, WS = [640, 420, 420], G = 32;
+  const XS = {0:720 - WS[0]/2, 1:720 + WS[0]/2 + G, '-1':720 - WS[0]/2 - G - WS[1]};
+  XS[2] = XS[1] + WS[1] + G; XS[-2] = XS[-1] - G - WS[2]; XS[3] = XS[2] + WS[2] + G;
+  const p = document.getElementById('filmsP'), sec = document.getElementById('films'), cap = document.getElementById('filmsCap');
+  let cards = [];
+  function build(){                                        // (re)make the frames of the current series
+    cards.forEach(c => c.remove()); prevR.length = 0; cur = 0;
+    cards = list.map((f, i) => { const a = document.createElement('a'); a.className = 'fc' + (f.ph ? ' ph' : ''); a.href = f.u; a.target = '_blank'; a.rel = 'noopener';
+      a.setAttribute('aria-label', T.episode + ' ' + f.n + ': ' + f.t);
+      a.innerHTML = f.ph ? `<b>${T.episode} ${f.n}</b><span>${f.ph}</span>` : `<img src="video/real/poster-${f.img}.jpg" alt="">`;
+      a.addEventListener('click', e => { if (i !== cur){ e.preventDefault(); go(i); } });   // side frames come forward; the front one opens
+      p.appendChild(a); return a; });
+  }
+  const rel = i => { let r = (i - cur + N) % N; if (r > N/2) r -= N; return r; };
+  let cur = 0, timer = 0, entered = false;
+  const prevR = [];
+  build();
+  function place(c, r){ const a = Math.min(Math.abs(r), 2), w = WS[a], h = w*9/16;
+    return {left:XS[Math.max(-2, Math.min(3, r))] + 'px', top:CY - h/2 + 'px', width:w + 'px', height:h + 'px', zIndex:10 - a}; }
+  function folded(){                                       // before entry: every frame sits in its place, slightly smaller and hidden
+    cards.forEach((c, i) => { const r = rel(i); prevR[i] = r; Object.assign(c.style, place(c, r), {transform:'scale(.94)', opacity:0}); });
+    cap.style.opacity = 0;
+  }
+  function show(){
+    cards.forEach((c, i) => { const r = rel(i), jump = prevR[i] !== undefined && Math.abs(r - prevR[i]) > 1; prevR[i] = r;
+      if (jump) c.style.transition = 'none';
+      Object.assign(c.style, place(c, r), {transform:'none', opacity:Math.abs(r) > 2 ? 0 : 1});
+      if (jump){ c.offsetWidth; c.style.transition = ''; }
+      c.tabIndex = r === 0 ? 0 : -1; });
+    const f = list[cur]; if (!f) return;
+    cap.style.opacity = 0;
+    setTimeout(() => { cap.innerHTML = `<p class="e">${T.episode} ${f.n}</p><div class="ttl">${f.t}</div><a class="lnk" href="${f.u}" target="_blank" rel="noopener">${T.watch}</a>`; cap.style.opacity = 1; }, 450);
+  }
+  const go = k => { if (!N) return; cur = (k + N) % N; show(); };
+  // series filter: four numbered columns above the frames
+  const F = document.getElementById('seriesF'), box = document.getElementById('soonbox');
+  F.innerHTML = SERIES.map((s, i) => `<button role="tab" data-i="${i}"><b>${T.series} ${s.n}</b><span>${s.name}</span><em>${s.meta}</em></button>`).join('');
+  box.querySelector('.t').textContent = T.soonText; box.querySelector('.j').textContent = T.join;
+  function setSeries(i){
+    const s = SERIES[i];
+    F.querySelectorAll('button').forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-selected', j === i); });
+    sec.classList.toggle('soon', !!s.soon);
+    box.querySelector('.e').textContent = `${T.series} ${s.n} · ${s.meta}`; box.querySelector('.nm').textContent = s.name;
+    list = LISTS[s.k]; N = list.length; build();
+    if (N){ if (entered || sec.classList.contains('on')) show(); else folded(); }
+  }
+  F.querySelectorAll('button').forEach(b => b.onclick = () => setSeries(+b.dataset.i));
+  { const q = new URLSearchParams(location.search); setSeries(q.has('s') ? +q.get('s') : START); }
+  document.getElementById('filmsL').onclick = () => go(cur - 1);
+  document.getElementById('filmsR').onclick = () => go(cur + 1);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const run = () => { clearInterval(timer); timer = setInterval(() => go(cur + 1), 4000); };
+  function enter(){                                        // open from the middle outwards: front frame first, then ±1, then ±2
+    entered = true; sec.classList.add('on');
+    cards.forEach((c, i) => c.style.transitionDelay = Math.abs(rel(i))*.16 + 's');
+    show();
+    setTimeout(() => cards.forEach(c => c.style.transitionDelay = ''), 1800);
+    if (!calm){ setTimeout(run, 1800); sec.addEventListener('pointerenter', () => clearInterval(timer)); sec.addEventListener('pointerleave', () => entered && run()); }
+  }
+  if (calm || !('IntersectionObserver' in window) || new URLSearchParams(location.search).has('still')){ sec.classList.add('on'); show(); if (!calm) run(); }
+  else {
+    folded();
+    const io = new IntersectionObserver(es => { if (es[0].isIntersecting){ io.disconnect(); requestAnimationFrame(() => requestAnimationFrame(enter)); } }, {threshold:.35});
+    io.observe(sec);
+  }
+})();
+</script>
+<script>
+// intro strip: fade the two columns in once, when it comes into view
+(function(){
+  const sec = document.getElementById('intro');
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches){ sec.classList.add('on'); return; }
+  const io = new IntersectionObserver(es => { if (es[0].isIntersecting){ sec.classList.add('on'); io.disconnect(); } }, {threshold:.4});
+  io.observe(sec);
+})();
+</script>
+<script>
+// ---- section 3: Journal ("Numbered panels"). Shows the first four articles of the chosen category as panels
+// (numbered 01 / n inside that category); the others fade out. Fades in once when the section comes into view.
+(function(){
+  const sec = document.getElementById('arts'), pns = [...sec.querySelectorAll('.pn')], rule = sec.querySelector('.rule');
+  const btns = sec.querySelectorAll('.filt button'), nn = i => String(i).padStart(2, '0');
+  const show = c => {
+    const list = pns.filter(p => c === 'all' || p.dataset.c === c), k = list.length;
+    pns.forEach(p => { const i = list.indexOf(p), on = i > -1 && i < 4; p.classList.toggle('hide', !on);
+      if (on) { p.style.left = (80 + i*320) + 'px'; p.querySelector('.big').innerHTML = `${nn(i + 1)}<small> / ${nn(k)}</small>`; } });
+    rule.style.left = (80 + Math.min(k, 4)*320) + 'px';
+  };
+  btns.forEach(b => b.onclick = () => { btns.forEach(x => x.classList.toggle('on', x === b)); show(b.dataset.c); });
+  show('all');
+  new IntersectionObserver((es, ob) => es.forEach(en => { if (!en.isIntersecting) return; sec.classList.add('on'); ob.disconnect(); }), {threshold:.25}).observe(sec);
+})();
+</script>
+<script>
+// ---- section 4: Beit Avi Chai - fades in once when it comes into view
+new IntersectionObserver((es, ob) => es.forEach(en => { if (!en.isIntersecting) return; en.target.classList.add('on'); ob.disconnect(); }), {threshold:.25}).observe(document.getElementById('bac'));
+</script>
+<script>/* ticker strip under the hero */
+(()=>{const t=document.createElement('div');t.className='tick';const s='Let Objects Speak \u2726 Ten objects, ten stories \u2726 Jewish art in museums around the world \u2726 ';
+t.innerHTML='<div>'+s.repeat(8)+'</div>';document.getElementById('vp').after(t);if(window.fitHero)fitHero();})();</script><script>
+// objects start their slow turn from the front (2026-12-07): the turn restarts at 0 (front) when the object
+// fades in and again when the loader lifts, so the first thing seen is always the face of the work
+(function(){
+  const front = () => document.querySelectorAll('.o.on model-viewer').forEach(mv => mv.resetTurntableRotation && mv.resetTurntableRotation(0));
+  new MutationObserver(ms => { if (ms.some(m => m.target === document.documentElement ? !document.documentElement.classList.contains('los-loading')
+      : m.target.classList && m.target.classList.contains('o') && m.target.classList.contains('on'))) front(); })
+    .observe(document.documentElement, {subtree:true, attributes:true, attributeFilter:['class']});
+})();
+</script>
+<script>
+// 2026-12-08 Clash 500 hero, set like the Die Grotesk original: tight letters, tight lines, OBJECTS starts at x=293 (design px).
+(function(){
+  var G = 0.045, OBJ_LEFT = 293, RIGHT = 18, W = 1440;
+  function metrics(){
+    var c = document.createElement('canvas').getContext('2d'); c.font = "500 100px 'Clash Grotesk'";
+    var m = c.measureText('H'); return {cap: m.actualBoundingBoxAscent/100, asc: m.fontBoundingBoxAscent/100, desc: m.fontBoundingBoxDescent/100};
+  }
+  setTitle = function(){
+    var els = ['wL','wO','wS'].map(function(id){return document.getElementById(id)}), M = metrics(), LH = 0.8;
+    var fs = (BLOCK_H - AIR - 16) / (3*M.cap + 2*G);
+    var o = els[1], t = 0.01;                          // letters never touch (+ small air), so OBJECTS width sets the size
+    for (var n = 0; n < 6; n++){
+      els.forEach(function(e){ e.style.fontSize = fs + 'px'; e.style.letterSpacing = t + 'em'; });
+      fs = Math.min(fs, fs * (W - RIGHT - OBJ_LEFT) / o.offsetWidth);
+    }
+    els.forEach(function(e){ e.style.fontSize = fs + 'px'; });
+    var gap = G * fs, capTop = AIR + (BLOCK_H - AIR - (3*M.cap*fs + 2*gap)) / 2;
+    var base0 = (LH*fs - (M.asc + M.desc)*fs) / 2 + M.asc*fs;   // span top -> baseline
+    els.forEach(function(e, i){ e.style.lineHeight = LH; e.style.top = (capTop + (i+1)*M.cap*fs + i*gap - base0) + 'px'; });
+    FS = fs;
+  };
+  function go(){ fitHero(); }
+  go(); document.fonts && document.fonts.ready.then(go);
+})();
+</script></body>
+</html>
