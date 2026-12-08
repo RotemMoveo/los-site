@@ -1,0 +1,280 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>LOS · Let Objects Speak</title>
+<style>
+@font-face{font-family:DieG;src:url(../fonts/DieGroteskVF-TRIAL.ttf);font-weight:100 900}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#0B0B0B;--paper:#F5F3EF}
+html{background:var(--paper)}
+body{width:1440px;font-family:DieG,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none;cursor:pointer}
+.lc{position:fixed;left:0;top:0;width:540px;height:var(--vh,900px);z-index:20;border-right:1px solid var(--ink);background:var(--paper)}
+.rc{margin-left:540px;width:900px;position:relative}
+.logo{position:absolute;left:48px;top:22px;display:flex;align-items:center;gap:5.13px}
+.logo span{font:800 6.49px/1.06 DieG;font-variation-settings:'opsz' 6;text-transform:uppercase}
+.tools{position:absolute;right:30px;top:32px;display:flex;gap:18px}
+.ttl{position:absolute;left:44px;top:120px;font-weight:800;font-size:104px;line-height:.9;letter-spacing:.03em;text-transform:uppercase}
+.nav{position:absolute;left:46px;top:450px;display:flex;flex-direction:column}
+.nav a{font-size:34px;line-height:1.08;font-weight:300;text-transform:uppercase;letter-spacing:.03em}
+.nav a.on{font-weight:800}
+.e{font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+.m{font-size:12px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;line-height:1.45}
+.h2{font-weight:300;font-size:44px;line-height:1.04;letter-spacing:.03em;text-transform:uppercase;margin-top:12px}
+.lnk{border-bottom:1.5px solid currentColor;padding-bottom:3px;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+.sec{padding:110px 30px 0}
+.pills{display:flex;gap:8px;align-items:center;margin:26px 0 34px}
+.pills span{border:1.5px solid var(--ink);border-radius:99px;padding:7px 14px 6px;font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+.pills span.on{background:var(--ink);color:var(--paper)}
+.pills .r{margin-left:auto}
+.jps{display:grid;grid-template-columns:repeat(3,1fr);border-left:1.5px solid var(--ink)}
+.jp{border-right:1.5px solid var(--ink);padding:0 18px 22px;display:flex;flex-direction:column;gap:10px;min-height:460px}
+.jp .big{font-weight:300;font-size:44px} .jp small{font-size:16px;opacity:.6}
+.cov{height:170px;border-radius:14px;overflow:hidden;display:block} .cov.arch{border-radius:999px 999px 14px 14px}
+.cov img{width:100%;height:100%;object-fit:cover}
+.jt{font-weight:300;font-size:22px;line-height:1.05;text-transform:uppercase;letter-spacing:.03em}
+.ex{font-size:14px;line-height:1.5} .dt{margin-top:auto;opacity:.6}
+.bac{display:grid;grid-template-columns:1fr 1fr;gap:40px;padding-bottom:110px}
+.bl{height:72px;margin-top:40px} .b{font-size:16px;line-height:1.55;margin-bottom:16px}
+.cta{display:inline-block;margin-top:14px;background:var(--ink);color:var(--paper);border-radius:99px;padding:16px 26px 15px;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+.ft{background:var(--ink);color:var(--paper);height:520px;position:relative;padding:0 30px}
+.fm{position:absolute;left:30px;top:96px}
+.fc{position:absolute;left:330px;right:30px;top:96px;display:grid;grid-template-columns:1fr 1fr 1.6fr;gap:20px}
+.fc h3{font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+.fc a{display:block;font-size:15px;line-height:1.75} .fc p{font-size:15px;line-height:1.4;margin-bottom:22px}
+.fld{display:flex;justify-content:space-between;border-bottom:1.5px solid currentColor;padding-bottom:10px;font-size:15px}
+.fb{position:absolute;left:30px;right:30px;bottom:30px;border-top:1px solid rgba(245,243,239,.5);padding-top:16px;display:flex;justify-content:space-between;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.o3{position:absolute;z-index:30;pointer-events:none}
+.o3 model-viewer{width:100%;height:100%;background:transparent;--poster-color:transparent}
+video,.pv{object-fit:cover;display:block;background:#222}
+
+.ix{height:900px;position:relative;border-top:1.5px solid var(--ink)}
+.ix .top{position:absolute;left:30px;right:30px;top:40px;display:flex;justify-content:space-between}
+.idx{list-style:none;position:absolute;left:30px;right:330px;top:150px}
+.idx li{display:flex;gap:18px;align-items:baseline;padding:6px 0;transition:opacity .5s;opacity:.12;cursor:pointer}
+.idx li.on{opacity:1}
+.idx .n{font-size:13px;font-weight:500;letter-spacing:.14em;width:30px}
+.idx .t{font-weight:300;font-size:50px;line-height:1.04;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.pv3{position:absolute;right:30px;width:280px;height:178px;transition:top .5s cubic-bezier(.2,.7,.2,1);overflow:hidden}
+.pv3 video{width:100%;height:100%}
+.foot3{position:absolute;left:30px;right:30px;top:720px;display:flex;justify-content:space-between;align-items:flex-end;border-top:1.5px solid var(--ink);padding-top:16px}
+.foot3 p{max-width:420px;font-size:15px;line-height:1.5}
+.hero{height:var(--vh,900px);min-height:900px;position:relative;overflow:hidden}
+.hero video{position:absolute;inset:0;width:100%;height:100%;transition:opacity .4s}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(transparent,rgba(0,0,0,.65));pointer-events:none}
+.ov{position:absolute;left:150px;right:30px;bottom:40px;z-index:2;color:var(--paper);display:flex;justify-content:space-between;align-items:flex-end;transition:opacity .4s}
+.ov b{display:block;font-weight:300;font-size:64px;line-height:.95;letter-spacing:.03em;text-transform:uppercase;margin-top:10px;max-width:520px}
+.play{display:flex;align-items:center;gap:12px;border:1.5px solid var(--paper);border-radius:99px;padding:12px 20px 11px;font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.hnav{position:absolute;right:30px;top:24px;z-index:2;color:var(--paper);display:flex;align-items:center;gap:14px}
+.hnav button{all:unset;cursor:pointer;display:flex}
+.fade{opacity:0}
+.hero{min-height:560px}
+#obj{z-index:25}
+
+.img{display:block;overflow:hidden} .img img{width:100%;height:100%;object-fit:cover;display:block}
+.cut{display:block} .cut img{width:100%;height:100%;object-fit:contain;display:block}
+.sm{font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase}
+.lt{font-weight:300;letter-spacing:.03em;text-transform:uppercase;line-height:1.02}
+.btn{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ink);color:var(--paper);padding:14px 18px 13px;font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+.btn.inv{background:var(--paper);color:var(--ink)}
+/* the visible grid: 5 modules of 180, content inset 30, lines on the module edges */
+.G{display:grid;grid-template-columns:repeat(5,180px)}
+.G>*{padding-left:30px;padding-right:30px}
+.G>.full{padding-left:0;padding-right:0}
+.V>*{box-shadow:inset 2px 0 0 currentColor}
+.dk{background:var(--ink);color:var(--paper)}
+.rt{border-top:2px solid currentColor} .rb{border-bottom:2px solid currentColor}
+.em{display:flex;justify-content:space-between;align-items:center;background:var(--paper);color:var(--ink);padding:12px 12px;font-size:13px}
+.dk .em{background:var(--paper)} .em.k{background:var(--ink);color:var(--paper)}
+.fg a{display:block;font-size:14px;line-height:1.75}
+
+.logo{left:30px} .ttl{left:27px} .nav{left:30px} .tools{right:30px}
+#obj{left:370px!important;width:360px!important;height:360px!important;top:380px!important}
+.ov{left:210px;right:30px;bottom:60px} .ov b{max-width:480px}
+.hnav{right:30px;top:30px}
+.ix .top{left:30px;right:30px;top:60px}
+.idx{left:30px;right:auto;width:480px;top:150px}
+.idx .n{width:30px} .idx .t{font-size:44px}
+.pv3{right:30px;width:300px;height:180px}
+.foot3{left:30px;right:30px;top:720px} .foot3 p{max-width:480px}
+/* grid overlay (press G) */
+#grid{position:fixed;inset:0;z-index:999;pointer-events:none;display:none;width:1440px}
+#grid i{position:absolute;top:0;bottom:0;width:120px;background:rgba(228,71,43,.12);outline:1px solid rgba(228,71,43,.35)}
+#grid b{position:absolute;top:0;bottom:0;left:540px;width:1px;background:rgba(228,71,43,.8)}
+body.g #grid{display:block}
+
+/* graphic language (2026-12-07, chosen option 01 "Brackets" of ui-options.html): every button, link and arrow sits in
+   square brackets like the [01] numbers of the list; on hover the brackets fill */
+.bk,.lnk,.play,.hnav button{display:inline-flex!important;align-items:center;gap:10px;font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;
+ padding:6px 4px!important;border:0!important;border-radius:0!important;cursor:pointer;transition:background .2s,color .2s;white-space:nowrap}
+.bk:before,.lnk:before,.play:before,.hnav button:before{content:"["}
+.bk:after,.lnk:after,.play:after,.hnav button:after{content:"]"}
+.bk:hover,.lnk:hover{background:var(--ink);color:var(--paper)}
+.play:hover,.hnav button:hover,.fr .bk:hover,.pt .vd i:hover{background:var(--paper);color:var(--ink)}
+.hnav button svg{width:16px;height:16px}
+.r2 .bk{margin-left:-4px}
+.fr .nl{align-items:center;padding:4px 0;white-space:nowrap;gap:12px}
+/* hero (2026-12-08): the six films switch by the arrows (and keyboard); the poster strip was removed on her request */
+.ov b{font-size:54px!important;max-width:560px!important}
+.hnav{background:rgba(11,11,11,.6);padding:4px 6px;gap:8px!important}
+.abl .lb{display:none!important}
+#obj{transition:opacity .4s}
+#obj.fade{opacity:0}
+/* entrance animations (2026-12-08, v2 light): whole blocks only fade in and rise a little, nothing is split or clipped,
+   so the layout is exactly as before. Each section plays once, when it reaches the screen. */
+:root{--ez:cubic-bezier(.22,.8,.3,1)}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+@keyframes fadeIn{from{opacity:0}}
+.lc .ttl{animation:up 1.2s var(--ez) backwards}
+.lc .abl{animation:up 1.2s .25s var(--ez) backwards}
+.hero video{animation:fadeIn 1.4s ease backwards}
+.hero .ov{animation:up 1.2s .4s var(--ez) backwards}
+/* hero object (2026-12-08): no turning, always facing us; paintings a little angled so they read as 3D; it floats */
+@keyframes float{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-16px) rotate(.8deg)}}
+#obj{animation:up 1.4s .5s var(--ez) backwards,float 7s 2s ease-in-out infinite}
+#obj{pointer-events:auto!important;cursor:grab} #obj:active{cursor:grabbing} #obj model-viewer{--progress-bar-height:0}
+.rv{opacity:0;transform:translateY(28px);transition:opacity 1s var(--ez),transform 1.2s var(--ez);transition-delay:var(--d,0s)}
+.in .rv{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.rv{opacity:1!important;transform:none!important;transition:none!important}}
+/* one spacing for every section: --gap (120) above each section, the index tightened to its list */
+:root{--gap:120px}
+/* episode index with the series filter (2026-12-08, chosen option 03 "Sentence" of filter-options.html):
+   "06 episodes from [ New York ↓ ]"; the index now flows (no fixed height) so a series of any length fits */
+.ix{height:auto!important;padding:var(--gap) 30px 0!important}
+.ix .top{position:static!important;display:flex;justify-content:space-between;align-items:baseline}
+.fs{font-weight:300;font-size:34px;letter-spacing:.02em;text-transform:uppercase;display:flex;gap:12px;align-items:baseline}
+.fs .dd{position:relative;font-weight:500;cursor:pointer;white-space:nowrap}
+.fs .dd>b{font-weight:500} .fs .dd>b:before{content:"[ "} .fs .dd>b:after{content:" ↓ ]"}
+.fs .dd:hover>b{background:var(--ink);color:var(--paper)}
+.fs .mn{position:absolute;left:0;top:calc(100% + 8px);background:var(--ink);color:var(--paper);z-index:6;min-width:300px;padding:8px 0;
+ opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .25s,transform .25s}
+.fs .dd.op .mn{opacity:1;transform:none;pointer-events:auto}
+.fs .mn a{display:flex;justify-content:space-between;gap:20px;font-size:13px;font-weight:500;letter-spacing:.12em;padding:10px 16px}
+.fs .mn a:hover,.fs .mn a.on{background:var(--paper);color:var(--ink)}
+.fs .mn a.soon{opacity:.45;cursor:default;pointer-events:none}
+.ix .idx{position:static!important;margin:44px 330px 0 0;transition:opacity .3s}
+.ix .idx.fd{opacity:0}
+.ix .idx{width:auto!important;left:auto!important;right:auto!important}
+.ix .idx .t{font-size:36px!important;white-space:normal!important;line-height:1.05}
+.ix .idx .n{flex:none}
+.ix .foot3{position:static!important;margin-top:44px}
+.tg{font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase}
+.tag2{display:inline-flex;align-items:center;font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;position:relative;
+ background:linear-gradient(var(--ink),var(--ink)) left/calc(100% - 26px) 100% no-repeat;color:var(--paper);padding:4px 34px 3px 8px}
+.tag2 i{position:absolute;top:0;bottom:0;width:4px;background:var(--ink)} .tag2 i:nth-child(1){right:20px;opacity:.85} .tag2 i:nth-child(2){right:14px;opacity:.6} .tag2 i:nth-child(3){right:8px;opacity:.4} .tag2 i:nth-child(4){right:2px;opacity:.2}
+.tr{grid-column:1/6;margin-bottom:34px}
+.s2a{padding-top:var(--gap)}
+.s2a .pp{grid-column:1/6;font-weight:500;font-size:40px;line-height:1.03;letter-spacing:.02em;text-transform:uppercase;text-indent:180px}
+.s2a .ob{grid-column:4/6;grid-row:3;height:200px;margin-top:30px}
+.s2a .sm2{grid-column:2/4;grid-row:3;font-size:14px;line-height:1.5;margin-top:30px}
+.n2{padding-top:var(--gap)}
+.n2 div b{display:block;font-weight:500;font-size:120px;line-height:.85;letter-spacing:.01em}
+.n2 div span{font-size:15px}
+.l2{padding-top:var(--gap)}
+.l2 .ip{grid-column:1/4;font-size:14px;line-height:1.5;margin-bottom:30px}
+.r2{grid-column:1/6;display:grid;grid-template-columns:repeat(5,180px);border-top:1.5px solid var(--ink);padding:14px 0!important;cursor:pointer;align-items:start}
+.r2:last-child{border-bottom:1.5px solid var(--ink)}
+.r2>*{padding:0 30px}
+.r2 b{grid-column:2/6;font-weight:400;font-size:40px;line-height:1.05;letter-spacing:.01em;opacity:.25;transition:opacity .3s}
+.r2.on b{opacity:1}
+/* the open row grows smoothly (2026-12-08): the picture + text sit in .xp, whose one grid row goes 0fr -> 1fr */
+.r2 .xp{grid-column:1/6;padding:0!important;display:grid;grid-template-rows:0fr;transition:grid-template-rows .7s cubic-bezier(.45,0,.55,1)}
+.r2.on .xp{grid-template-rows:1fr}
+.r2 .xi{min-height:0;overflow:hidden;display:grid;grid-template-columns:repeat(5,180px);align-items:start;opacity:0;transition:opacity .5s ease}
+.r2.on .xi{opacity:1;transition:opacity .6s .15s ease}
+.r2 .ci{display:block;grid-column:1/3;width:250px;height:250px;background:#E6E2DA;margin:20px 30px 10px;padding:34px}
+.r2 .ci img{width:100%;height:100%;object-fit:contain}
+.r2 p{grid-column:3/6;font-size:16px;line-height:1.55;margin-top:20px;max-width:480px;padding:0 30px}
+.r2 .mt{display:block;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;margin-bottom:12px;opacity:.6}
+.r2 p .bk{margin-top:22px}
+/* partner (from round 7 option 10): paragraph starting two modules in, film on modules 2-4, two columns */
+.pt{padding:var(--gap) 0}
+.pt .pp{grid-column:1/6;font-size:32px;line-height:1.18;text-indent:360px}
+.pt .pp b{font-weight:600}
+.pt .vd{grid-column:2/5;height:270px;cursor:pointer;position:relative;margin:40px 30px 0;padding:0!important}
+.pt .vd i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-style:normal;background:rgba(11,11,11,.85);color:var(--paper);padding:10px 12px!important;font-size:13px!important}
+.pt .vd iframe{position:absolute;inset:0;width:100%;height:100%;border:0;z-index:2}
+.pt .cl{font-size:13px;line-height:1.5;margin-top:18px}
+.pt .cl b{display:block;font-weight:600;margin-bottom:6px}
+/* a plain footer: logo, two link columns, newsletter, legal row under a thin rule (no grid lines) */
+.fr{background:var(--ink);color:var(--paper);padding:60px 0 28px}
+.fr a{display:block;font-size:14px;line-height:1.8;opacity:.85}
+.fr .h{font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;opacity:.55;margin-bottom:12px}
+.fr .nl{display:flex;justify-content:space-between;border-bottom:1.5px solid var(--paper);padding:10px 0 8px;font-size:14px}
+.fr .lg{grid-column:1/6;display:flex;justify-content:space-between;border-top:1px solid rgba(245,243,239,.3);margin:70px 30px 0;padding:16px 0 0!important;font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+.a2{padding:120px 0 140px}
+.a2 .k{border-top:2px solid var(--ink);padding-top:14px}
+.a2 .k b{display:block;font-weight:400;font-size:22px;margin:6px 0 14px}
+.a2 .k p{font-size:13px;line-height:1.5}
+
+.abl{position:absolute;left:30px;top:430px;width:300px}
+.abl .lb{display:block;font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;margin-bottom:14px}
+.abl p{font-size:16px;line-height:1.5}
+.abl .lnk{display:inline-block;margin-top:18px}
+</style></head><body>
+<aside class="lc"><a class="logo"><svg viewBox="0 0 94.8369 83.383" height="38" style="fill:currentColor;display:block"><path d="M21.2254 83.383L55.8192 69.7935L49.0337 52.5197L31.7136 59.3237L17.2738 22.5648L0 29.3504L21.2254 83.383Z"/><path d="M42.8506 42.5012C50.8335 42.5012 57.3049 36.0298 57.3049 28.0469C57.3049 20.0641 50.8335 13.5927 42.8506 13.5927C34.8678 13.5927 28.3964 20.0641 28.3964 28.0469C28.3964 36.0298 34.8678 42.5012 42.8506 42.5012Z"/><path d="M78.022 35.8848C65.3694 29.1929 58.8765 16.651 63.5198 7.87182C68.1631 -0.907369 82.1843 -2.5994 94.8369 4.09256L78.022 35.8848Z"/><path d="M61.2074 67.6773C73.8601 74.3692 87.8812 72.6772 92.5245 63.898C97.1678 55.1188 90.675 42.5769 78.0223 35.885L61.2074 67.6773Z"/></svg><span>Let<br>objects<br>speak</span></a><div class="tools"><svg viewBox="0 0 20 20" width="20"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="13" y1="13" x2="18" y2="18" stroke="currentColor" stroke-width="1.6"/></svg><svg viewBox="0 0 20 20" width="20"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><ellipse cx="10" cy="10" rx="3.6" ry="8" fill="none" stroke="currentColor" stroke-width="1.5"/><line x1="2" y1="10" x2="18" y2="10" stroke="currentColor" stroke-width="1.5"/></svg></div><h1 class="ttl">Let<br>objects<br>speak</h1><div class="abl"><span class="lb">■ About the project</span><p>Let Objects Speak is a film series about objects in museums around the world. Each episode lets one object tell its own story.</p><a class="lnk">About LOS</a></div></aside><div class="o3" id="obj" data-id="klimt" style="left:370px;top:380px;width:360px;height:360px;position:absolute"></div><main class="rc"><section class="hero"><video id="hv" src="../video/real/klimt.mp4" poster="../video/real/poster-klimt.jpg" autoplay muted loop playsinline></video>
+<div class="hnav"><button id="hp" aria-label="Previous episode"><svg viewBox="0 0 24 24" width="40" height="40"><path d="M21 12H4M11 5L4 12L11 19" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button><span class="m" id="hc">01 / 06</span><button id="hn" aria-label="Next episode"><svg viewBox="0 0 24 24" width="40" height="40"><path d="M3 12H20M13 5L20 12L13 19" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button></div>
+<div class="ov" id="ov"><div><span class="m" id="hm">Episode 01 · Gustav Klimt · 1907</span><b id="ht">Adele Bloch-Bauer I</b></div><a class="play" id="hl">▶ Watch · 8 min</a></div></section><section class="ix"><div class="top"><div class="fs"><span id="fcn">06</span> episodes from <span class="dd" id="dd"><b id="flb">New York</b><span class="mn"><a data-s="all"><span>All series</span><span>19</span></a><a data-s="ny"><span>New York</span><span>06</span></a><a data-s="berlin"><span>Berlin</span><span>04</span></a><a data-s="russia"><span>Russia</span><span>09</span></a><a data-s="uk" class="soon"><span>Britain</span><span>Coming soon</span></a></span></span></div><span class="e" id="fpl">New York · Washington · 2026</span></div>
+<ul class="idx" id="idx2"></ul><div class="pv3" id="pv"><video id="pvv" autoplay muted loop playsinline></video><img id="pvi" style="display:none;width:100%;height:100%;object-fit:cover"></div>
+<div class="foot3"><p id="syn"></p><a class="lnk">Watch the episode</a></div></section><section class="G s2a"><p class="pp">LOS is a series of short films about objects in museums around the world. In each episode, one object tells its own story.</p>
+<span class="cut ob"><img src="../img/rimonim3.png"></span><p class="sm2">Made at Beit Avi Chai in Jerusalem, together with museums, curators and scholars.</p></section>
+<section class="G n2"><div style="grid-column:1/3"><b>06</b><span>Episodes</span></div><div style="grid-column:3/5"><b>12</b><span>Stories</span></div><div style="grid-column:5/6;padding-left:0"><b>01</b><span>Season</span></div></section>
+<section class="G l2"><p class="ip">Pick a story. Each one stays with one object for a while.</p><a class="r2"><span class="tg">[01]</span><b>The silver bells of the Torah</b><div class="xp"><div class="xi"><span class="ci"><img src="../img/rimonim3.png"></span><p><span class="mt">Essay · 8 min</span>Before anyone reads a word, the scroll is heard. Rimonim, the silver finials placed on the wooden rods of the Torah scroll, are hung with small bells. When the scroll is carried through the synagogue, the sound arrives first. This essay follows one pair from a silversmith's workshop to the ark, and asks why a sacred text needed to be announced before it was read.<br><span class="bk">Read more</span></p></div></div></a><a class="r2 on"><span class="tg">[02]</span><b>Reading between the letters</b><div class="xp"><div class="xi"><span class="ci"><img src="img/obj/haggadah.png"></span><p><span class="mt">Essay · 6 min</span>What the margins of an old Bible tell us about the people who held it. In a Hebrew Bible made in Spain or Portugal around 1300, the scribe wrote the notes on the text in tiny letters and shaped them into frames, flowers and beasts. Read closely, the margins show what the people who made and held this book cared about, and how much of it they wrote between the lines.<br><span class="bk">Read more</span></p></div></div></a><a class="r2"><span class="tg">[03]</span><b>A name worn close</b><div class="xp"><div class="xi"><span class="ci"><img src="img/obj/terezin.png"></span><p><span class="mt">Object note · 4 min</span>A small brass pendant from Terezin, and the name it was made to carry. A brass pendant small enough to close a hand around, made in the Theresienstadt ghetto and engraved with a single name. This note follows the pendant from the camp to the museum case, and the family who kept it, and asks what an object can hold when almost everything else is gone.<br><span class="bk">Read more</span></p></div></div></a><a class="r2"><span class="tg">[04]</span><b>A crown for the scroll</b><div class="xp"><div class="xi"><span class="ci"><img src="../img/keter.png"></span><p><span class="mt">Interview · 10 min</span>A silversmith on how a Torah crown is made, and made again. A Torah crown is made to be taken apart, repaired and put back together for generations. We spent a day with a silversmith who restores them, and talked about hammering, solder and patience, and about the people whose names are engraved inside the crowns he has mended.<br><span class="bk">Read more</span></p></div></div></a><a class="r2"><span class="tg">[05]</span><b>Light from a clay lamp</b><div class="xp"><div class="xi"><span class="ci"><img src="../img/lamp.png"></span><p><span class="mt">Object note · 3 min</span>Two thousand years old, small enough for one hand. An oil lamp from the land of Israel, about two thousand years old, small enough to sit in one palm. It was pressed in a mould, filled with olive oil and lit every evening. A short note on light, on daily life, and on why such a simple thing survived when larger things did not.<br><span class="bk">Read more</span></p></div></div></a></section>
+<section class="G pt">
+<p class="pp"><b>Every object keeps a story</b> about the people who made it, kept it and lost it. The journal stays with them after the film ends, one object at a time.</p>
+<div class="vd" id="bacv" data-yt="vbu3MDIF024"><span class="img" style="position:absolute;inset:0"><img src="../img/bac-video.jpg"></span><i class="bk">▶ Play · Beit Avi Chai</i></div>
+<div class="cl" style="grid-column:2/4"><b>Made at</b>Beit Avi Chai<br>Jerusalem<br><br>Beit Avi Chai is a cultural center in Jerusalem dedicated to Jewish culture and ideas. Through talks, performances, films and online series, it opens Jewish heritage to everyone.</div><div class="cl" style="grid-column:4/6"><b>With</b>Museums<br>around the world<br><br><img src="../img/bac-logo-en-mono.svg" style="height:44px"><br><br><a class="bk">Visit ↗</a></div></section>
+<footer class="G fr"><div style="grid-column:1/3"><svg viewBox="0 0 94.8369 83.383" height="64" style="fill:#F5F3EF;display:block"><path d="M21.2254 83.383L55.8192 69.7935L49.0337 52.5197L31.7136 59.3237L17.2738 22.5648L0 29.3504L21.2254 83.383Z"/><path d="M42.8506 42.5012C50.8335 42.5012 57.3049 36.0298 57.3049 28.0469C57.3049 20.0641 50.8335 13.5927 42.8506 13.5927C34.8678 13.5927 28.3964 20.0641 28.3964 28.0469C28.3964 36.0298 34.8678 42.5012 42.8506 42.5012Z"/><path d="M78.022 35.8848C65.3694 29.1929 58.8765 16.651 63.5198 7.87182C68.1631 -0.907369 82.1843 -2.5994 94.8369 4.09256L78.022 35.8848Z"/><path d="M61.2074 67.6773C73.8601 74.3692 87.8812 72.6772 92.5245 63.898C97.1678 55.1188 90.675 42.5769 78.0223 35.885L61.2074 67.6773Z"/></svg></div><div><p class="h">Explore</p><a>Episodes</a><a>Articles</a><a>Gallery</a><a>About</a></div><div><p class="h">Follow</p><a>YouTube</a><a>Instagram</a><a>Facebook</a><a>Contact</a></div>
+<div><p class="h">Newsletter</p><p style="font-size:13px;line-height:1.5;margin-bottom:10px">New episodes and stories, once a month.</p><div class="nl">Your email <span class="bk">→</span></div></div>
+<div class="lg"><span>© 2026 LOS · Let Objects Speak</span><span>Privacy · Terms · Accessibility · Cookies</span></div></footer></main>
+<script src="../vendor/model-viewer-umd.min.js"></script>
+<script>
+function fit(){ const z = innerWidth / 1440; document.body.style.zoom = z; document.documentElement.style.setProperty('--vh', (innerHeight / z) + 'px'); }
+addEventListener('resize', fit); fit();
+// 3D objects: load the model file, then show it turning slowly from the front
+document.querySelectorAll('.o3').forEach(el => { const id = el.dataset.id, s = document.createElement('script');
+  s.src = '../models/' + id + '.js'; s.onload = () => { el.innerHTML = `<model-viewer src="${window.LOS_MODELS[id]}" auto-rotate rotation-per-second="12deg" auto-rotate-delay="5000"
+   interaction-prompt="none" camera-orbit="0deg 80deg 105%" field-of-view="26deg" environment-image="neutral" exposure="1.05" shadow-intensity="1" shadow-softness=".9"></model-viewer>`;
+   const mv = el.querySelector('model-viewer'); mv.addEventListener('load', () => mv.resetTurntableRotation && mv.resetTurntableRotation(0)); };
+  document.body.appendChild(s); });
+</script><script>(function(){const S=[["ny", "New York", "New York \u00b7 Washington \u00b7 2026", [["Adele Bloch-Bauer I", "v", "../video/real/klimt.mp4", "The golden portrait of a Viennese patron, confiscated by the Nazis and recovered by her niece seventy years later.", 0], ["The Cloisters Bible", "v", "../video/real/bible.mp4", "A Hebrew Bible whose margins are drawn in tiny letters that become frames, flowers and beasts.", 1], ["Joel ben Simeon", "v", "../video/real/haggadah.mp4", "A scribe who signed his work and drew his own world into the margins of the Haggadah.", 2], ["Theresienstadt", "v", "../video/real/terezin.mp4", "Twenty charms made for Greta Perlman, prisoner M 433, in the Theresienstadt ghetto.", 3], ["Mark Rothko", "v", "../video/real/rothko.mp4", "Before the fields of colour, Rothko painted myths: birds, masks and sacrifice.", 4], ["Esther", "v", "../video/real/esther.mp4", "Esther faints before the king, read with the X-ray of the canvas and the Book of Esther itself.", 5]]], ["berlin", "Berlin", "Berlin \u00b7 in research", [["Fallen Leaves", "i", "../img/photo/rimonim.jpg", "Placeholder: an episode of the Berlin series, still in research.", -1], ["A Torah from Worms", "i", "../img/photo/keter.jpg", "Placeholder: an episode of the Berlin series, still in research.", -1], ["Lights of Hanukkah", "i", "../img/photo/hanukkah.jpg", "Placeholder: an episode of the Berlin series, still in research.", -1], ["A Lamp in the Ruins", "i", "../img/photo/lamp.jpg", "Placeholder: an episode of the Berlin series, still in research.", -1]]], ["russia", "Russia", "Saint Petersburg \u00b7 Moscow \u00b7 2023-24", [["Hebrew Letters", "v", "../video/ru/bible.mp4", "Hebrew letters in the Hermitage, where the label Jewish cannot always be taken at face value.", -1], ["Demon Bowls", "v", "../video/ru/bowl.mp4", "Aramaic magic bowls from the time of the Babylonian Talmud.", -1], ["Stone of Tmutarakan", "v", "../video/ru/stone.mp4", "A 1,500-year-old Jewish tombstone from the shores of the Black Sea.", -1], ["A Seal from the Other World", "v", "../video/ru/seal.mp4", "An Egyptian seal bearing its owner's name in Egyptian and Aramaic.", -1], ["The Island People", "v", "../video/ru/ostracon.mp4", "Aramaic ostraca from the Jewish garrison on Elephantine island.", -1], ["The Papyrus Temple", "v", "../video/ru/papyrus.mp4", "A Hebrew papyrus describing the Yom Kippur service in the Temple.", -1], ["Torah Shield", "v", "../video/ru/shield.mp4", "An early 19th-century Torah shield by a Berlin master, with two doves.", -1], ["A Vase of Memory", "v", "../video/ru/vase.mp4", "A vase given in thanks to the founder of a Jewish almshouse.", -1], ["The Parokhet", "v", "../video/ru/parokhet.mp4", "A Torah ark curtain from the Polyakov Synagogue in Moscow.", -1]]], ["uk", "Britain", "Coming soon", []]];const $=id=>document.getElementById(id),ul=$('idx2'),pv=$('pv'),v=$('pvv'),im=$('pvi'),syn=$('syn'),dd=$('dd');let L=[],E=[],cur=0,tm;
+function on(i){if(!L.length)return;cur=i;L.forEach((l,k)=>l.classList.toggle('on',k===i));const e=E[i],ft=document.querySelector('.ix .foot3');
+ pv.style.top=Math.max(ul.offsetTop,Math.min(L[i].offsetTop+L[i].offsetHeight/2-pv.offsetHeight/2,ft.offsetTop-pv.offsetHeight-24))+'px';
+ if(e[1]==='v'){im.style.display='none';v.style.display='block';if(!v.src.endsWith(e[2].slice(2)))v.src=e[2];}else{v.style.display='none';im.style.display='block';im.src=e[2];}syn.textContent=e[3];}
+function set(k){const ser=k==='all'?S.filter(x=>x[3].length):S.filter(x=>x[0]===k);E=[].concat(...ser.map(x=>x[3]));
+ dd.querySelectorAll('.mn a').forEach(a=>a.classList.toggle('on',a.dataset.s===k));$('flb').textContent=k==='all'?'all series':ser[0][1];
+ $('fcn').textContent=String(E.length).padStart(2,'0');$('fpl').textContent=k==='all'?'Season by season':ser[0][2];
+ ul.classList.add('fd');setTimeout(()=>{ul.innerHTML=E.map((e,i)=>'<li><span class="n">'+String(i+1).padStart(2,'0')+'</span><span class="t">'+e[0]+'</span></li>').join('');
+  L=[...ul.children];L.forEach((l,i)=>{l.onmouseenter=()=>on(i);l.onclick=()=>{if(E[i][4]>=0&&window.LOS_showEp){window.LOS_showEp(E[i][4]);scrollTo({top:0,behavior:'smooth'});}};});
+  on(0);ul.classList.remove('fd');},k===set.k?0:300);set.k=k;clearInterval(tm);tm=setInterval(()=>on((cur+1)%L.length),3800);}
+dd.onclick=e=>{dd.classList.toggle('op');e.stopPropagation();};document.addEventListener('click',()=>dd.classList.remove('op'));
+dd.querySelectorAll('.mn a:not(.soon)').forEach(a=>a.onclick=e=>{e.stopPropagation();dd.classList.remove('op');set(a.dataset.s);});
+set.k='ny';set('ny');})();</script><script>(function(){const EP=[['01', 'Adele Bloch-Bauer I', 'Gustav Klimt · 1907', 'klimt', '8 min', 'The golden portrait of a Viennese patron, confiscated by the Nazis and recovered by her niece seventy years later.'], ['02', 'The Cloisters Hebrew Bible', 'Spain or Portugal · 1300-1350', 'bible', '8 min', 'A Hebrew Bible whose margins are drawn in tiny letters that become frames, flowers and beasts.'], ['03', 'Joel ben Simeon', 'The Washington Haggadah · 1478', 'haggadah', '7 min', 'A scribe who signed his work and drew his own world into the margins of the Haggadah.'], ['04', 'Decoding the Art of Theresienstadt', 'Charm necklace · Terezín · 1943', 'terezin', '6 min', 'Twenty charms made for Greta Perlman, prisoner M 433, in the Theresienstadt ghetto.'], ['05', 'Mark Rothko', 'Hierarchical Birds · 1942', 'rothko', '7 min', 'Before the fields of colour, Rothko painted myths: birds, masks and sacrifice.'], ['06', 'Esther: Portrait of a Queen', 'Artemisia Gentileschi · c. 1628-35', 'esther', '9 min', 'Esther faints before the king, read with the X-ray of the canvas and the Book of Esther itself.']];let cur=0;const $=id=>document.getElementById(id);
+function show(i){cur=(i+EP.length)%EP.length;const e=EP[cur];$('hv').classList.add('fade');$('ov').classList.add('fade');
+ setTimeout(()=>{$('hv').src='../video/real/'+e[3]+'.mp4';$('hv').poster='../video/real/poster-'+e[3]+'.jpg';$('hv').play&&$('hv').play().catch(()=>{});
+  $('hm').textContent='Episode '+e[0]+' · '+e[2];$('ht').textContent=e[1];$('hl').textContent='▶ Watch · '+e[4];$('hc').textContent=e[0]+' / 0'+EP.length;
+  $('hv').classList.remove('fade');$('ov').classList.remove('fade');},400);
+ const o=$('obj'),id=e[3],go=()=>{const mv=o.querySelector('model-viewer');if(mv){mv.src=window.LOS_MODELS[id];mv.resetTurntableRotation&&mv.resetTurntableRotation(0);}};
+ if(window.LOS_MODELS&&window.LOS_MODELS[id])go();else{const s=document.createElement('script');s.src='../models/'+id+'.js';s.onload=go;document.body.appendChild(s);}}
+$('hp').onclick=()=>show(cur-1);$('hn').onclick=()=>show(cur+1);
+document.querySelectorAll('#idx li').forEach((l,i)=>l.addEventListener('click',()=>{show(i);scrollTo({top:0,behavior:'smooth'});}));
+window.LOS_showEp=show;})();</script><div id="grid"><i style="left:30px"></i><i style="left:210px"></i><i style="left:390px"></i><i style="left:570px"></i><i style="left:750px"></i><i style="left:930px"></i><i style="left:1110px"></i><i style="left:1290px"></i><b></b></div>
+<script>addEventListener('keydown',e=>{if(e.key==='g'||e.key==='G')document.body.classList.toggle('g')});if(location.hash==='#grid')document.body.classList.add('g');</script><script>document.querySelectorAll('.r2').forEach(r=>r.addEventListener('mouseenter',()=>{document.querySelectorAll('.r2').forEach(x=>x.classList.toggle('on',x===r))}));</script><script>(function(){const show0=window.LOS_showEp,o=document.getElementById('obj');let cur=0;
+function go(i){cur=(i+6)%6;o.classList.add('fade');setTimeout(()=>o.classList.remove('fade'),700);show0(cur);}
+window.LOS_showEp=go;document.getElementById('hp').onclick=()=>go(cur-1);document.getElementById('hn').onclick=()=>go(cur+1);
+document.querySelectorAll('#idx li').forEach((l,i)=>l.addEventListener('click',()=>go(i)));
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});})();</script><script>(function(){const q=(s,r)=>[...(r||document).querySelectorAll(s)];
+const d=(el,t)=>{if(el){el.classList.add('rv');el.style.setProperty('--d',t+'s');}};
+q('.ix').forEach(s=>{d(s.querySelector('.top'),0);d(s.querySelector('.idx'),.15);d(s.querySelector('.foot3'),.3);});
+q('.s2a').forEach(s=>{d(s.querySelector('.pp'),0);d(s.querySelector('.ob'),.2);d(s.querySelector('.sm2'),.3);});
+q('.n2>div').forEach((e,i)=>d(e,i*.12));
+q('.l2').forEach(s=>{d(s.querySelector('.ip'),0);q('.r2',s).forEach((r,i)=>d(r,.1+i*.08));});
+q('.pt').forEach(s=>{d(s.querySelector('.pp'),0);d(s.querySelector('.vd'),.2);q('.cl',s).forEach((c,i)=>d(c,.35+i*.1));});
+q('.fr>div').forEach((e,i)=>d(e,i*.08));
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.15});
+q('.ix,.s2a,.n2,.l2,.pt,.fr').forEach(s=>io.observe(s));})();</script><script>(function(){const o=document.getElementById('obj'),EP=['klimt', 'bible', 'haggadah', 'terezin', 'rothko', 'esther'],PAINT=['klimt','esther','rothko'];let cur=0;
+const fix=()=>{const mv=o.querySelector('model-viewer');if(!mv)return;mv.removeAttribute('auto-rotate');mv.setAttribute('camera-controls','');mv.setAttribute('disable-zoom','');mv.setAttribute('disable-pan','');mv.setAttribute('touch-action','pan-y');
+ if(mv.dataset.ep!==EP[cur]){mv.dataset.ep=EP[cur];mv.setAttribute('camera-orbit',PAINT.includes(EP[cur])?'-24deg 84deg 108%':'0deg 80deg 105%');mv.jumpCameraToGoal&&mv.jumpCameraToGoal();}mv.setAttribute('interaction-prompt','none');};
+new MutationObserver(fix).observe(o,{childList:true,subtree:true});
+const g=window.LOS_showEp;window.LOS_showEp=i=>{cur=(i+6)%6;g(i);setTimeout(fix,50);};
+['hp','hn'].forEach((id,k)=>document.getElementById(id).addEventListener('click',()=>{setTimeout(fix,60);}));fix();
+setInterval(()=>{const t=document.getElementById('ht').textContent;const k=['Adele Bloch-Bauer I', 'The Cloisters Hebrew Bible', 'Joel ben Simeon', 'Decoding the Art of Theresienstadt', 'Mark Rothko', 'Esther: Portrait of a Queen'].indexOf(t);if(k>=0&&k!==cur){cur=k;fix();}},300);})();</script><script>(function(){const v=document.getElementById('bacv');if(!v)return;v.onclick=()=>{if(v.querySelector('iframe'))return;if(location.protocol==='file:'){open('https://www.youtube.com/watch?v='+v.dataset.yt,'_blank');return;}
+const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+v.dataset.yt+'?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';v.appendChild(f);};})();</script></body></html>
