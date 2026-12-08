@@ -272,11 +272,47 @@ q('.pt').forEach(s=>{d(s.querySelector('.pp'),0);d(s.querySelector('.vd'),.2);q(
 q('.fr>div').forEach((e,i)=>d(e,i*.08));
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.15});
 q('.ix,.s2a,.n2,.l2,.pt,.fr').forEach(s=>io.observe(s));})();</script><script>(function(){const o=document.getElementById('obj'),EP=['klimt', 'bible', 'haggadah', 'terezin', 'rothko', 'esther'],PAINT=['klimt','esther','rothko'];let cur=0;
-const fix=()=>{const mv=o.querySelector('model-viewer');if(!mv)return;mv.removeAttribute('auto-rotate');mv.setAttribute('camera-controls','');mv.setAttribute('disable-zoom','');mv.setAttribute('disable-pan','');mv.setAttribute('touch-action','pan-y');
- if(mv.dataset.ep!==EP[cur]){mv.dataset.ep=EP[cur];mv.setAttribute('camera-orbit',PAINT.includes(EP[cur])?'-24deg 84deg 108%':'0deg 80deg 105%');mv.jumpCameraToGoal&&mv.jumpCameraToGoal();}mv.setAttribute('orientation',(window.LOS_TILT[EP[cur]]||0)+'deg 0deg 0deg');mv.setAttribute('interaction-prompt','none');};
+const fix=()=>{const mv=o.querySelector('model-viewer');if(!mv)return;/* 2026-12-08: turns like bordeaux - slow auto-rotate from the front, drag to turn */mv.setAttribute('auto-rotate','');mv.setAttribute('auto-rotate-delay','0');mv.setAttribute('rotation-per-second','22deg');mv.setAttribute('camera-controls','');mv.setAttribute('disable-zoom','');mv.setAttribute('disable-pan','');mv.setAttribute('touch-action','pan-y');
+ if(mv.dataset.ep!==EP[cur]){mv.dataset.ep=EP[cur];mv.setAttribute('camera-orbit','0deg 80deg 105%');mv.jumpCameraToGoal&&mv.jumpCameraToGoal();mv.resetTurntableRotation&&mv.resetTurntableRotation(0);}mv.setAttribute('orientation',(window.LOS_TILT[EP[cur]]||0)+'deg 0deg 0deg');mv.setAttribute('interaction-prompt','none');};
 new MutationObserver(fix).observe(o,{childList:true,subtree:true});
 const g=window.LOS_showEp;window.LOS_showEp=i=>{cur=(i+6)%6;g(i);setTimeout(fix,50);};
 ['hp','hn'].forEach((id,k)=>document.getElementById(id).addEventListener('click',()=>{setTimeout(fix,60);}));fix();
 setInterval(()=>{const t=document.getElementById('ht').textContent;const k=['Adele Bloch-Bauer I', 'The Cloisters Hebrew Bible', 'Joel ben Simeon', 'Decoding the Art of Theresienstadt', 'Mark Rothko', 'Esther: Portrait of a Queen'].indexOf(t);if(k>=0&&k!==cur){cur=k;fix();}},300);})();</script><script>(function(){const v=document.getElementById('bacv');if(!v)return;v.onclick=()=>{if(v.querySelector('iframe'))return;if(location.protocol==='file:'){open('https://www.youtube.com/watch?v='+v.dataset.yt,'_blank');return;}
 const f=document.createElement('iframe');f.src='https://www.youtube.com/embed/'+v.dataset.yt+'?autoplay=1&rel=0&modestbranding=1&playsinline=1';
-f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';v.appendChild(f);};})();</script></body></html>
+f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';v.appendChild(f);};})();</script><script>
+// 2026-12-08: the hero object's lowest solid pixel sits on the baseline of the episode title (her note). Measured from the
+// rendered model (alpha > 240, so the soft shadow does not count) each time a model loads and when the episode changes.
+(function(){
+  const o = document.getElementById('obj');
+  const absTop = el => { let y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; };
+  function baseline(){
+    const t = document.getElementById('ht'), m = document.createElement('span'); m.className = 'blm';
+    m.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+    t.appendChild(m); const y = absTop(m); m.remove(); return y;
+  }
+  let busy = 0;
+  function align(){
+    const mv = o.querySelector('model-viewer'); if (!mv || !mv.loaded || !mv.toDataURL) return;
+    const id = ++busy, img = new Image();
+    img.onload = () => {
+      if (id !== busy) return;
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+      const d = x.getImageData(0, 0, c.width, c.height).data;
+      let low = -1;
+      for (let r = c.height - 1; r >= 0 && low < 0; r--) for (let k = 0; k < c.width; k++) if (d[(r * c.width + k) * 4 + 3] > 240) { low = r; break; }
+      if (low < 0) return;
+      const bottom = (low + 1) / c.height * o.offsetHeight;              // css px from the top of #obj
+      const top = baseline() - bottom - (absTop(o) - o.offsetTop);
+      o.style.setProperty('top', top.toFixed(1) + 'px', 'important');
+    };
+    img.src = mv.toDataURL('image/png');
+  }
+  const hook = () => { const mv = o.querySelector('model-viewer'); if (!mv || mv.dataset.al) return; mv.dataset.al = 1;
+    mv.addEventListener('load', () => setTimeout(align, 120)); if (mv.loaded) setTimeout(align, 120); };
+  new MutationObserver(hook).observe(o, {childList: true, subtree: true}); hook();
+  new MutationObserver(rs => { if (rs.every(r => [...r.addedNodes, ...r.removedNodes].some(n => n.className === 'blm'))) return; setTimeout(align, 150); }).observe(document.getElementById('ht'), {childList: true, characterData: true, subtree: true});
+  addEventListener('resize', () => setTimeout(align, 150));
+  document.fonts && document.fonts.ready.then(() => setTimeout(align, 150));
+})();
+</script></body></html>
