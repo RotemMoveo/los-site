@@ -97,7 +97,7 @@ body{font-family:DieG,PPE,sans-serif;font-optical-sizing:auto;-webkit-font-smoot
 .films .stage{top:calc(100vw * -90 / 1440)}   /* +60 air above the frames, +100 below the footer row (before the dark footer) */   /* the coverflow sits 150px higher, so the intro strip has equal air above (to the hero title) and below (to the frames), ~138px each */
 .films .persp{position:absolute;left:0;top:0;width:1440px;height:900px}   /* flat: no perspective */
 .films .fc{position:absolute;overflow:hidden;background:var(--ink);transition:all 1s cubic-bezier(.65,0,.25,1);display:block}
-.films .fc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.films .fc img,.films .fc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .films .arw{position:absolute;top:390px;width:64px;height:64px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;z-index:20}
 .films .arw svg{display:block;width:64px;height:64px;overflow:visible}   /* paper disc, ink arrow: reads on the dark frames */
 .films .arw circle{transform-origin:46px 46px;transition:transform .45s cubic-bezier(.65,0,.25,1)}
@@ -236,7 +236,79 @@ html,body{background:var(--paper)}
 .films .fc.ph{background:#EADBBE;color:var(--ink);display:flex;flex-direction:column;justify-content:flex-end;padding:22px 26px;text-decoration:none}
 .films .fc.ph b{font:500 11px DieG,sans-serif;letter-spacing:.14em;text-transform:uppercase}
 .films .fc.ph span{font:300 34px/1 DieG,sans-serif;letter-spacing:.03em;text-transform:uppercase;margin-top:8px}
-</style><link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@200,300,400,500,600,700&display=swap"><style id="hero500">#wL,#wO,#wS{font-weight:500!important}.arts .ti{font-weight:400!important}.logo span{font-weight:600!important}</style><style id="clash">body,body *:not(svg):not(path){font-family:'Clash Grotesk',DieG,sans-serif!important}</style><script>document.fonts&&document.fonts.ready.then(function(){window.dispatchEvent(new Event('resize'))})</script></head>
+</style><link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-grotesk@200,300,400,500,600,700&display=swap"><style id="hero500">#wL,#wO,#wS{font-weight:500!important}.arts .ti{font-weight:400!important}.logo span{font-weight:600!important}</style><style id="clash">body,body *:not(svg):not(path){font-family:'Clash Grotesk',DieG,sans-serif!important}</style><script>document.fonts&&document.fonts.ready.then(function(){window.dispatchEvent(new Event('resize'))})</script><style id="circles-01">/* journal = bx option 01: each object stands on an O disc (2026-12-10) */
+.arts .cov,.arts .cov.arch{width:272px;height:290px;margin:22px 0 18px;overflow:visible;background:none;border-radius:0}
+.arts .cov i{position:absolute;left:16px;top:50px;width:240px;height:240px;border-radius:50%;background:var(--ink);transition:background .35s}
+.arts .pn .cov i.t{background:#EBDDBF}
+.arts .pn:hover .cov i,.arts .pn:focus-visible .cov i{background:var(--paper)}
+.arts .cov img{inset:auto;left:50%;bottom:34px;width:auto;height:auto;max-width:180px;max-height:250px;transform:translateX(-50%);object-fit:contain;filter:drop-shadow(0 10px 12px rgba(60,10,5,.25))}
+.arts .pn:hover .cov img{transform:translateX(-50%) translateY(-6px) scale(1.04)}
+.arts .ex{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.films .fc,.films .fc>video,.films .fc>img{border-radius:0!important}
+</style><style id="objtilt">/* objects break out of their disc, tilted, soft shadow below (2026-12-10) */
+.arts .cov i{left:26px;top:50px;width:220px;height:220px}
+.arts .cov img{bottom:30px!important;max-width:var(--w,200px)!important;max-height:250px!important;transform:translateX(calc(-50% + var(--x,0px))) rotate(var(--r,0deg))!important;filter:drop-shadow(0 18px 14px rgba(50,8,4,.28)) drop-shadow(0 4px 4px rgba(50,8,4,.18))!important;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.arts .cov::after{content:"";position:absolute;left:61px;bottom:4px;width:150px;height:22px;border-radius:50%;background:radial-gradient(closest-side,rgba(50,8,4,.32),rgba(50,8,4,0));z-index:-1}
+.arts .cov img{z-index:1}
+.arts .pn:hover .cov img{animation:objJump .75s cubic-bezier(.3,.7,.4,1)}
+@keyframes objJump{0%{transform:translateX(calc(-50% + var(--x,0px))) rotate(var(--r,0deg))}30%{transform:translateX(calc(-50% + var(--x,0px))) translateY(-34px) rotate(calc(var(--r,0deg) * -.5))}55%{transform:translateX(calc(-50% + var(--x,0px))) translateY(0) rotate(var(--r,0deg)) scale(1.03,.97)}75%{transform:translateX(calc(-50% + var(--x,0px))) translateY(-8px) rotate(var(--r,0deg))}100%{transform:translateX(calc(-50% + var(--x,0px))) rotate(var(--r,0deg))}}
+.arts .pn:hover .cov::after{animation:shJump .75s cubic-bezier(.3,.7,.4,1)}
+@keyframes shJump{30%{transform:scale(.7);opacity:.5}55%{transform:none;opacity:1}75%{transform:scale(.92)}}
+</style><style id="lb-08">
+.films .fc{overflow:visible!important}
+.films .fc video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.films .lb{position:absolute;z-index:3;pointer-events:none;opacity:0;transition:opacity .5s .5s,transform .7s .4s cubic-bezier(.2,.7,.2,1);font-family:'Clash Grotesk',sans-serif;color:#8E1B14;text-align:left}
+.films .fc[tabindex="0"] .lb{opacity:1}
+.films .lb .ring,.films .lb .pl{display:none}
+.films .lb em{display:block;font-style:normal;font-size:10px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+.films .lb strong{display:block;font-weight:400;font-size:20px;line-height:1.05;letter-spacing:.03em;text-transform:uppercase;margin-top:6px}
+.films .lb small{display:block;font-size:12px;font-weight:400;line-height:1.35;margin-top:6px;opacity:.85}
+.films .lb .n{display:none}
+.films .lb{left:30px;bottom:-34px;display:flex;align-items:stretch}
+.films .lb .n{display:flex;align-items:center;justify-content:center;width:84px;background:#8E1B14;color:#F6EDD8;font-weight:300;font-size:40px;letter-spacing:.03em}
+.films .lb .tx{background:#F6EDD8;padding:14px 18px;width:260px} .films .lb em{display:none} .films .lb strong{margin-top:0}</style><style id="us-06">
+.films .arw{border-radius:0!important;background:none}.films .arw circle{fill:transparent!important}
+.arts .filt button{border-radius:0!important}
+.bac .cta{border-radius:0!important}
+
+.films .lb{align-items:center!important}.films .lb .n{width:92px!important;height:92px;border-radius:50%!important;margin-right:-26px;position:relative;z-index:2}.films .lb .tx{padding-left:40px!important}
+.films .arw{border-radius:50%!important}.films .arw circle{fill:#8E1B14!important}.films .arw path{stroke:#F6EDD8!important}
+.arts .filt button{border:0!important;background:#EBDDBF!important;padding:10px 16px 9px!important}.arts .filt button.on{background:#8E1B14!important;color:#F6EDD8!important}
+.arts .filt button.on::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#F6EDD8;margin-right:8px;vertical-align:1px}
+.bac .cta{padding:0 24px 0 0!important;align-items:center!important;background:#EBDDBF!important;color:#8E1B14!important;gap:16px!important}
+.bac .cta i{order:-1;width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#8E1B14;color:#F6EDD8;margin:-1px 0}
+.lnk{border:0!important;padding:0!important;display:inline-flex!important;align-items:center;gap:10px}
+.lnk::before{content:"→";flex:none;width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--ink);color:var(--paper);letter-spacing:0;font-size:13px}
+.sf button.on b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#8E1B14;margin-right:8px;vertical-align:0}
+</style><style id="lbfix">/* 2026-12-10: label sits on the film; cream block runs under the disc; no lone words */
+.films .lb{left:24px!important;bottom:24px!important}
+.films .lb .n{margin-right:-46px!important}
+.films .lb .tx{padding-left:64px!important;width:300px!important}
+.films .lb strong,.films .ttl,.arts .ti,.intro .hd,.bac .hd{text-wrap:balance}
+.films .lb small,.arts .ex,.intro .p,.bac .body{text-wrap:pretty}
+</style><style id="ctafix">/* 2026-12-10: lighter filters + hover; links and BAC button share one circle-to-block hover */
+.arts .filt button{font-weight:500!important;letter-spacing:.12em!important;transition:background .3s,color .3s}
+.arts .filt button:not(.on):hover{background:#DCC9A6!important}
+.lnk,.bac .cta{position:relative;z-index:0;padding:6px 14px 6px 0!important;transition:color .35s .05s}
+.lnk::after,.bac .cta::after{content:"";position:absolute;left:0;top:50%;width:26px;height:26px;margin-top:-13px;border-radius:13px;background:var(--ink);z-index:-1;transition:width .45s cubic-bezier(.65,0,.25,1),height .45s cubic-bezier(.65,0,.25,1),margin .45s cubic-bezier(.65,0,.25,1),border-radius .45s}
+.lnk:hover::after,.lnk:focus-visible::after,.bac .cta:hover::after,.bac .cta:focus-visible::after{width:100%;height:100%;margin-top:0;top:0;border-radius:0}
+.lnk:hover,.lnk:focus-visible,.bac .cta:hover,.bac .cta:focus-visible{color:var(--paper)!important}
+.bac .cta{background:none!important;color:var(--ink)!important;gap:10px!important;align-items:center!important;font-size:12px!important;line-height:1.2!important;margin-top:34px}
+.bac .cta i{order:-1;width:26px!important;height:26px!important;margin:0!important;border-radius:50%;background:none!important;color:var(--paper)!important;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.bac .cta:hover i{transform:none!important}
+</style><style id="morph">/* 2026-12-10: circle grows smoothly into the block - same height all the way, only width and corner radius move */
+.lnk,.bac .cta{padding:0 14px 0 0!important;line-height:26px!important;height:26px;align-items:center}
+.lnk::after,.bac .cta::after{top:0!important;margin-top:0!important;height:26px!important;width:26px;border-radius:13px;transition:width .55s cubic-bezier(.45,0,.25,1),border-radius .55s cubic-bezier(.45,0,.25,1)!important}
+.lnk:hover::after,.lnk:focus-visible::after,.bac .cta:hover::after,.bac .cta:focus-visible::after{width:100%!important;height:26px!important;border-radius:0!important;top:0!important}
+.lnk,.bac .cta{transition:color .3s .15s!important}
+</style><style id="cardfill">/* 2026-12-10: story card hover - bordeaux grows out of the object's disc and fills the card, like the buttons */
+.arts .pn{isolation:isolate;transition:color .3s .32s,left .6s cubic-bezier(.65,0,.25,1),opacity .4s!important}
+.arts .pn:hover,.arts .pn:focus-visible{background:transparent!important}
+.arts .pn::before{content:"";position:absolute;inset:0;background:var(--ink);z-index:-1;clip-path:circle(0px at var(--cx,160px) var(--cy,250px));transition:clip-path .75s cubic-bezier(.45,0,.25,1)}
+.arts .pn:hover::before,.arts .pn:focus-visible::before{clip-path:circle(440px at var(--cx,160px) var(--cy,250px))}
+.arts .cov i{transition:background .35s .1s!important}
+</style>
+<script>addEventListener('load',()=>document.querySelectorAll('.arts .pn').forEach(p=>{const i=p.querySelector('.cov i');if(!i)return;const a=p.getBoundingClientRect(),b=i.getBoundingClientRect(),z=a.width/p.offsetWidth||1;p.style.setProperty('--cx',((b.left+b.width/2-a.left)/z)+'px');p.style.setProperty('--cy',((b.top+b.height/2-a.top)/z)+'px')}))</script></head>
 <body>
 <!-- LOS loader (from concept 2, index-v3.html #ldr), concept 1 colours: the 4 logo pieces fly in one by one, % counts, fades out -->
 <div id="ldr" style="position:fixed;inset:0;z-index:9999;background:#F6EDD8;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:min(16px,1.2vw);color:#8E1B14;transition:opacity .7s ease"><svg width="220" height="193" viewBox="0 0 867 762" style="width:min(110px,24vmin);height:auto;overflow:visible"><g fill="#8E1B14"><path id="p0" d="M193.875 761.596L509.852 637.445L443.927 469.609L295.786 527.802L167.869 202.143L0 268.067L193.875 761.596Z"/><path id="p1" d="M404.637 382.967C477.547 382.967 536.652 323.861 536.652 250.952C536.652 178.042 477.547 118.937 404.637 118.937C331.727 118.937 272.622 178.042 272.622 250.952C272.622 323.861 331.727 382.967 404.637 382.967Z"/><path id="p2" d="M712.65 327.753C597.059 266.62 537.776 152.086 580.172 71.8855C622.602 -8.28186 750.652 -23.7469 866.211 37.3864L712.65 327.753Z"/><path id="p3" d="M559.056 618.12C674.614 679.253 802.664 663.788 845.094 583.621C887.491 503.421 828.208 388.886 712.649 327.753L559.056 618.12Z"/></g></svg><div style="font-family:DieG,sans-serif;font-weight:100;font-size:max(16px,min(36px,3vmin));letter-spacing:.02em;font-variant-numeric:tabular-nums;transform:translate(calc(min(110px,24vmin)*.11),calc(min(110px,24vmin)*-.04))"><span id="pc">0</span>%</div></div><script>(function(){var F=[[-180,120,-30],[0,-220,0],[200,-160,40],[160,220,-35]];function render(q){for(var i=0;i<4;i++){var s=i*.25,k=Math.min(1,Math.max(0,(q-s)/.22)),e=1-Math.pow(1-k,3),f=F[i],el=document.getElementById('p'+i);el.setAttribute('opacity',k>0?1:0);el.setAttribute('transform','translate('+(f[0]*(1-e))+' '+(f[1]*(1-e))+') rotate('+(f[2]*(1-e))+' 430 380)')}}var D=2600,t0=null,pc=document.getElementById('pc'),ld=document.getElementById('ldr'),stay=new URLSearchParams(location.search).get('loader')==='hold';document.documentElement.classList.add('los-loading');function ease(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}var held=[];function hold(){held=document.getAnimations().filter(function(a){var t=a.effect&&a.effect.getTiming();return t&&t.iterations!==Infinity&&ld&&!ld.contains(a.effect.target)});held.forEach(function(a){a.pause();a.currentTime=0})}function done(){if(stay)return;ld.style.opacity=0;ld.style.pointerEvents='none';document.documentElement.classList.remove('los-loading');held.forEach(function(a){a.play()});setTimeout(function(){ld.remove()},800)}function f(){var now=performance.now();if(t0===null)t0=now;var p=Math.min(1,(now-t0)/D),q=ease(p);pc.textContent=Math.round(q*100);render(q);if(p<1)setTimeout(f,16);else setTimeout(done,350)}addEventListener('DOMContentLoaded',hold);f()})()</script>
@@ -296,11 +368,11 @@ html,body{background:var(--paper)}
   <div class="in" style="position:absolute;left:80px;top:90px;width:760px"><p class="e" style="margin-bottom:18px">Journal</p><div class="hd">Latest stories</div></div>
   <a class="lnk in" style="position:absolute;right:80px;top:210px" href="#">All articles →</a>
   <div class="filt in" role="group" aria-label="Filter by category"><button class="on" data-c="all">All</button><button data-c="Essay">Essays</button><button data-c="Object note">Object notes</button><button data-c="Interview">Interviews</button></div>
-  <a class="pn in" data-c="Essay" style="left:80px" href="#"><span class="big">01<small> / 05</small></span><span class="cov"><img src="img/photo/rimonim.jpg" alt=""></span><span class="m"><b style="font-weight:800">Essay</b></span><span class="ti">The silver bells of the Torah</span><span class="ex">Before anyone reads a word, the scroll is heard. A short history of silver that was made to be heard.</span><span class="m dt"><span>Nov 12, 2026 · 8 min</span></span></a>
-  <a class="pn in" data-c="Essay" style="left:400px" href="#"><span class="big">02<small> / 05</small></span><span class="cov arch"><img src="img/mosaic/m4.jpg" alt=""></span><span class="m"><b style="font-weight:800">Essay</b></span><span class="ti">Reading between the letters</span><span class="ex">What the margins of an old prayer book tell us about the people who held it.</span><span class="m dt"><span>Nov 5, 2026 · 6 min</span></span></a>
-  <a class="pn in" data-c="Object note" style="left:720px" href="#"><span class="big">03<small> / 05</small></span><span class="cov"><img src="img/mosaic/m8.jpg" alt=""></span><span class="m"><b style="font-weight:800">Object note</b></span><span class="ti">A name worn close</span><span class="ex">A small brass pendant from Terezin, and the name it was made to carry.</span><span class="m dt"><span>Oct 29, 2026 · 4 min</span></span></a>
-  <a class="pn in" data-c="Essay" style="left:1040px" href="#"><span class="big">04<small> / 05</small></span><span class="cov arch"><img src="img/photo/lamp.jpg" alt=""></span><span class="m"><b style="font-weight:800">Essay</b></span><span class="ti">Light against the demons</span><span class="ex">Clay lamps, incantation bowls and the long human habit of lighting the dark.</span><span class="m dt"><span>Oct 22, 2026 · 5 min</span></span></a>
-  <a class="pn in" data-c="Interview" style="left:1360px" href="#"><span class="big">05<small> / 05</small></span><span class="cov"><img src="img/mosaic/m6.jpg" alt=""></span><span class="m"><b style="font-weight:800">Interview</b></span><span class="ti">What a painted box remembers</span><span class="ex">A conservator on the layers of paint, repair and touch on a single wooden box.</span><span class="m dt"><span>Oct 15, 2026 · 10 min</span></span></a>
+  <a class="pn in" data-c="Essay" style="left:80px" href="#"><span class="big">01<small> / 05</small></span><span class="cov"><i></i><img src="img/cut/klimt.png" style="--w:165px;--r:-9deg;--x:-14px" alt=""></span><span class="m"><b style="font-weight:800">Essay</b></span><span class="ti">The gold of a lost portrait</span><span class="ex">How Klimt's portrait of Adele Bloch-Bauer crossed a century and an ocean.</span><span class="m dt"><span>Nov 12, 2026 · 8 min</span></span></a>
+  <a class="pn in" data-c="Essay" style="left:400px" href="#"><span class="big">02<small> / 05</small></span><span class="cov"><i class="t"></i><img src="img/cut/bible.png" style="--w:225px;--r:7deg;--x:10px" alt=""></span><span class="m"><b style="font-weight:800">Essay</b></span><span class="ti">Reading between the letters</span><span class="ex">What the margins of a medieval Hebrew Bible tell us about the people who held it.</span><span class="m dt"><span>Nov 5, 2026 · 6 min</span></span></a>
+  <a class="pn in" data-c="Object note" style="left:720px" href="#"><span class="big">03<small> / 05</small></span><span class="cov"><i class="t"></i><img src="img/cut/terezin.png" style="--w:170px;--r:-5deg;--x:12px" alt=""></span><span class="m"><b style="font-weight:800">Object note</b></span><span class="ti">A name worn close</span><span class="ex">A small brass pendant from Terezin, and the name it was made to carry.</span><span class="m dt"><span>Oct 29, 2026 · 4 min</span></span></a>
+  <a class="pn in" data-c="Essay" style="left:1040px" href="#"><span class="big">04<small> / 05</small></span><span class="cov"><i></i><img src="img/cut/haggadah.png" style="--w:215px;--r:8deg;--x:-10px" alt=""></span><span class="m"><b style="font-weight:800">Essay</b></span><span class="ti">A scribe's own Passover</span><span class="ex">Joel ben Simeon and the Washington Haggadah, page by page.</span><span class="m dt"><span>Oct 22, 2026 · 5 min</span></span></a>
+  <a class="pn in" data-c="Interview" style="left:1360px" href="#"><span class="big">05<small> / 05</small></span><span class="cov"><i></i><img src="img/cut/rothko.png" style="--w:175px;--r:-7deg;--x:8px" alt=""></span><span class="m"><b style="font-weight:800">Interview</b></span><span class="ti">Birds before the colour</span><span class="ex">A curator on Hierarchical Birds and the early Rothko.</span><span class="m dt"><span>Oct 15, 2026 · 10 min</span></span></a>
   <div class="rule in" style="left:1360px"></div>
  </div>
 </section>
@@ -530,7 +602,7 @@ setTitle('space');   // decided 2026-11-17: titles are always spaced, never touc
 // the block gets shorter, the title smaller (still centred, same spacing) and the object scales with it.
 function fitHero(){
   const k = innerWidth / 1440, tick = document.querySelector('.tick'), th = tick ? tick.offsetHeight : 38;
-  const H = Math.min(817, Math.max(560, (innerHeight - th) / k));          // design px
+  const H = Math.min(1100, Math.max(560, (innerHeight - th) / k));         // design px (cap raised 2026-12-10: tall screens showed too much under the strip)
   document.getElementById('vp').style.height = (H * k) + 'px';
   document.querySelector('.block').style.height = (H - 64) + 'px';
   BLOCK_H = H - 64;
@@ -555,7 +627,7 @@ addEventListener('resize', fitHero); fitHero();
     {k:'russia', n:'03', name:'Russia',         meta:'Out now'},
     {k:'uk',     n:'04', name:'United Kingdom', meta:'Coming soon', soon:true}
   ];
-  const START = 1;   // New York opens first (its episodes are the real ones)
+  const START = 1; const OBJ = {"klimt": "Gustav Klimt · 1907", "bible": "Hebrew Bible · Spain or Portugal, 1300-1350", "haggadah": "The Washington Haggadah · 1478", "terezin": "Charm necklace · Terezín, 1943", "rothko": "Hierarchical Birds · 1942", "esther": "Artemisia Gentileschi · c. 1628-35"};   // New York opens first (its episodes are the real ones)
   const FILMS = [   // New York: the six real episodes (title-card posters; links '#' until the episodes are public)
     {img:'klimt',    n:'01', t:'Adele Bloch-Bauer I',                u:'#'},
     {img:'bible',    n:'02', t:'The Cloisters Hebrew Bible',         u:'#'},
@@ -578,7 +650,7 @@ addEventListener('resize', fitHero); fitHero();
     cards.forEach(c => c.remove()); prevR.length = 0; cur = 0;
     cards = list.map((f, i) => { const a = document.createElement('a'); a.className = 'fc' + (f.ph ? ' ph' : ''); a.href = f.u; a.target = '_blank'; a.rel = 'noopener';
       a.setAttribute('aria-label', T.episode + ' ' + f.n + ': ' + f.t);
-      a.innerHTML = f.ph ? `<b>${T.episode} ${f.n}</b><span>${f.ph}</span>` : `<img src="video/real/poster-${f.img}.jpg" alt="">`;
+      a.innerHTML = f.ph ? `<b>${T.episode} ${f.n}</b><span>${f.ph}</span>` : `<video src="video/real/${f.img}.mp4" poster="video/real/poster-${f.img}.jpg" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video><span class="lb"><svg class="ring" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="rg${f.n}" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text><textPath href="#rg${f.n}">EPISODE ${f.n} ✦ LET OBJECTS SPEAK ✦ </textPath></text></svg><svg class="pl" viewBox="0 22.56 55.82 60.82" aria-hidden="true"><path d="M21.2254 83.383L55.8192 69.7935L49.0337 52.5197L31.7136 59.3237L17.2738 22.5648L0 29.3504L21.2254 83.383Z"/></svg><b class="n">${f.n}</b><span class="tx"><em>${T.episode} ${f.n}</em><strong>${f.t.replace(/-/g,'‑')}</strong><small>${OBJ[f.img]||""}</small></span></span>`;
       a.addEventListener('click', e => { if (i !== cur){ e.preventDefault(); go(i); } });   // side frames come forward; the front one opens
       p.appendChild(a); return a; });
   }
